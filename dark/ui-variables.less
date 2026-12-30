@@ -1,0 +1,91 @@
+//
+// Next Theme: dark palette.
+//
+// `styles` and `dark` hold the same three files; only this one differs.
+// Colors here must be literals: Mailspring's own stylesheets run LESS color
+// functions over them. The accent is the exception and follows the settings.
+//
+@import 'base/ui-variables';
+
+// ------------------------------------------------------------ zinc scale
+@zinc-50: #fafafa;
+@zinc-100: #f4f4f5;
+@zinc-200: #e4e4e7;
+@zinc-300: #d4d4d8;
+@zinc-400: #a1a1aa;
+@zinc-500: #71717a;
+@zinc-600: #52525b;
+@zinc-700: #3f3f46;
+@zinc-800: #27272a;
+@zinc-900: #18181b;
+@zinc-950: #09090b;
+
+// ------------------------------------------------------- design tokens
+// Surfaces
+@m-canvas: #0f0f11; // sheets, list backgrounds
+@m-surface: @zinc-900; // cards, buttons, inputs
+@m-elevated: #1c1c1f; // popovers, menus, modals
+@m-sidebar: #0f0f11;
+@m-chrome: @zinc-950; // toolbar and rail
+@m-list: #131316; // thread list
+@m-row-selected: @zinc-800; // open and checked threads
+@m-muted: @zinc-800;
+@m-input-bg: #131316;
+
+// Translucent state fills — they work over any of the surfaces above.
+@m-hover: rgba(250, 250, 250, 0.06);
+@m-active: rgba(250, 250, 250, 0.11);
+@m-selected: rgba(250, 250, 250, 0.08);
+
+// Lines
+@m-border: @zinc-800;
+@m-border-strong: @zinc-700;
+
+// Text
+@m-fg: @zinc-50;
+@m-fg-muted: @zinc-300;
+@m-fg-subtle: #8b8b96;
+
+// Primary (solid) action — shadcn's near-white button
+@m-primary: @zinc-50;
+@m-primary-hover: @zinc-200;
+@m-primary-fg: @zinc-900;
+
+// Accent — selection, focus, links
+@m-accent: var(--next-accent, #3b82f6);
+@m-accent-fg: var(--next-accent-fg, #ffffff);
+@m-accent-soft: color-mix(in srgb, @m-accent 20%, transparent);
+@m-ring: @m-accent;
+@m-ring-soft: color-mix(in srgb, @m-accent 30%, transparent);
+@m-link: var(--next-link, color-mix(in srgb, @m-accent 78%, white));
+@m-link-hover: color-mix(in srgb, @m-link 82%, white);
+
+@m-destructive: #ef4444;
+@m-destructive-hover: #dc2626;
+
+@m-switch-off: @zinc-700;
+@m-scrollbar: rgba(250, 250, 250, 0.18);
+@m-scrollbar-hover: rgba(250, 250, 250, 0.32);
+@m-scrim: #000000;
+
+// Shadows
+@m-shadow-color: #000000;
+@m-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+@m-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+@m-shadow-lg: 0 12px 34px rgba(0, 0, 0, 0.6);
+
+// Mailspring variables that differ between light and dark
+@gray-base: @zinc-50;
+@gray-darker: @zinc-200;
+@gray-dark: @zinc-300;
+@gray-light: @zinc-600;
+@gray-lighter: @zinc-800;
+@background-tertiary: @zinc-600;
+@color-success: #22c55e;
+@background-color-success: #22c55e;
+@background-color-pending: @zinc-600;
+@standard-shadow-color: rgba(0, 0, 0, 0.5);
+@standard-shadow-up: 0 -4px 12px rgba(0, 0, 0, 0.5);
+@list-hover-bg: @zinc-900;
+
+@import '../partials/variables';

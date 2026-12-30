@@ -1,0 +1,5 @@
+{
+  "next-theme:toggle-sidebar": "mod+alt+s",
+  "next-theme:toggle-mode": "mod+alt+d",
+  "next-theme:toggle-custom-css": "mod+alt+c"
+}

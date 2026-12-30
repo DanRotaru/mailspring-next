@@ -1,0 +1,146 @@
+//
+// Composer — a card with a quiet header, a flat action bar and a
+// primary Send button.
+//
+
+.composer-outer-wrap {
+  background: @m-canvas;
+}
+
+.composer-inner-wrap {
+  background: @m-surface;
+
+  .composer-header {
+    background: @m-surface;
+  }
+
+  .composer-field-label {
+    color: @m-fg-subtle;
+    font-weight: @font-weight-medium;
+  }
+
+  .composer-header-actions .action {
+    color: @m-fg-subtle;
+    border-radius: @m-radius-sm;
+    &:hover {
+      color: @m-fg;
+    }
+  }
+
+  .composer-action-bar-wrap {
+    background: @m-surface;
+    border-top: 1px solid @m-border;
+  }
+
+  // Footer actions are ghost buttons; only Send is filled.
+  .composer-action-bar-content {
+    gap: 2px;
+  }
+  .btn.btn-toolbar.btn-toolbar:not(.btn-emphasis) {
+    border: 0;
+    border-radius: @m-radius;
+    box-shadow: none;
+    &:hover {
+      background: @m-hover;
+    }
+  }
+  .button-dropdown.btn-send {
+    display: inline-flex;
+    height: auto;
+    margin-right: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    .primary-item,
+    .secondary-picker,
+    .only-item {
+      height: @m-control-height;
+    }
+  }
+}
+
+// Fields without boxes: To, From and Subject start on one line and are split
+// by Mailspring's own hairline.
+@m-composer-inset: 22px;
+body .composer-inner-wrap .composer-header,
+body.platform-win32 .composer-inner-wrap .composer-header {
+  .composer-participant-field {
+    .tokenizing-field-label,
+    .composer-field-label {
+      margin-left: 0;
+      padding-left: 0;
+    }
+  }
+  .tokenizing-field-input input[type='text'],
+  .composer-subject input[type='text'] {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .composer-subject input[type='text'] {
+    padding: 12px @m-composer-inset 10px;
+    color: @m-fg;
+    font-size: @font-size-large;
+    font-weight: @font-weight-semi-bold;
+    letter-spacing: -0.015em;
+  }
+}
+
+// Composer opened inside the thread view sits in the message card stack.
+#message-list .composer-inner-wrap,
+.message-item-wrap.composer-outer-wrap .composer-inner-wrap {
+  border-radius: @m-radius-xl;
+}
+
+// Formatting bar: flat, separated from the text by a hairline.
+.RichEditor-toolbar {
+  font-family: @m-font-stack;
+  .floating-container {
+    border-bottom: 1px solid @m-border;
+  }
+  .inner {
+    gap: 2px;
+    padding: 4px 0;
+    background: @m-surface;
+  }
+  .divider {
+    height: 18px;
+    margin: 0 4px;
+    padding: 0;
+    border: 0;
+    background: @m-border-strong;
+  }
+  button {
+    border-radius: @m-radius-sm;
+    &:not(.with-select):hover {
+      background: @m-hover;
+    }
+    &.active {
+      background: @m-active;
+      color: @m-fg;
+    }
+    &.with-select select {
+      padding: 0 16px 0 4px;
+      color: @m-fg;
+      box-shadow: none;
+    }
+  }
+  .dropdown {
+    background: @m-elevated;
+    border-radius: @m-radius-lg;
+    box-shadow: @m-shadow-lg, 0 0 0 1px @m-border;
+  }
+}
+
+// Signature / template editors in preferences use the same chrome.
+.composer-editor-plaintext {
+  background: @m-input-bg;
+  border: 1px solid @m-border;
+  border-radius: @m-radius;
+  color: @m-fg;
+}
+
+.attaching-messages {
+  border-radius: @m-radius-lg;
+}

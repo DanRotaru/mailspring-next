@@ -1,0 +1,113 @@
+// Shared by both palettes: geometry, type, and Mailspring's variables mapped
+// onto the tokens the palettes define.
+
+// Geometry
+@m-radius-sm: 4px;
+@m-radius: 6px;
+@m-radius-lg: 10px;
+@m-radius-xl: 14px;
+@m-control-height: 32px;
+@m-toolbar-height: 48px;
+@m-list-gutter: 6px;
+@m-sidebar-gutter: 8px;
+@m-sidebar-pad: 8px;
+
+// Type
+@m-font-stack: 'Inter', 'Inter Variable', 'Segoe UI Variable Text', system-ui, 'Segoe UI',
+  -apple-system, 'Helvetica Neue', sans-serif;
+@m-tracking: -0.006em;
+
+// ------------------------------------- Mailspring's own variable surface
+@font-family: @m-font-stack;
+@font-family-sans-serif: @m-font-stack;
+@font-family-heading: @m-font-stack;
+
+@border-radius-small: @m-radius-sm;
+@border-radius-base: @m-radius;
+@border-radius-large: @m-radius-lg;
+@component-border-radius: @m-radius;
+
+@white: #ffffff;
+@black: @zinc-950;
+@gray: @zinc-500;
+
+@accent-primary: @m-accent;
+@accent-primary-dark: color-mix(in srgb, @m-accent 85%, black);
+
+@background-primary: @m-surface;
+@background-off-primary: @m-canvas;
+@background-secondary: @m-muted;
+@background-gradient: none;
+
+@border-color-primary: @m-border;
+@border-color-secondary: @m-border;
+@border-color-tertiary: @m-border-strong;
+@border-color-divider: @m-border;
+
+@color-info: #3b82f6;
+@color-warning: #f59e0b;
+@color-error: @m-destructive;
+@color-danger: @m-destructive;
+
+@background-color-info: #3b82f6;
+@background-color-warning: #f59e0b;
+@background-color-error: @m-destructive;
+
+@text-color: @m-fg;
+@text-color-subtle: @m-fg-muted;
+@text-color-very-subtle: @m-fg-subtle;
+@text-color-heading: @m-fg;
+@text-color-inverse: #ffffff;
+@text-color-inverse-subtle: rgba(255, 255, 255, 0.8);
+@text-color-inverse-very-subtle: rgba(255, 255, 255, 0.55);
+@text-color-selected: #ffffff;
+@text-color-link: @m-link;
+@text-color-link-hover: @m-link-hover;
+@text-color-link-active: @m-link-hover;
+@text-color-search-match: #fde68a;
+@text-color-search-current-match: #fbbf24;
+
+@standard-shadow: @m-shadow;
+
+@btn-border-color: @m-border;
+@btn-default-bg-color: @m-surface;
+@btn-default-text-color: @m-fg;
+@btn-icon-color: @m-fg-subtle;
+@btn-action-bg-color: @m-primary;
+@btn-action-text-color: @m-primary-fg;
+@btn-emphasis-bg-color: @m-primary;
+@btn-emphasis-text-color: @m-primary-fg;
+@btn-danger-bg-color: @m-destructive;
+@btn-danger-text-color: #ffffff;
+
+@dropdown-default-bg-color: @m-elevated;
+@dropdown-default-text-color: @m-fg;
+@dropdown-default-border-color: @m-border;
+
+@input-bg: @m-input-bg;
+@input-bg-disabled: @m-muted;
+@input-border: @m-border;
+@input-border-color: @m-border;
+@input-border-color-blurred: @m-border;
+
+@toolbar-background-color: @m-chrome;
+@panel-background-color: @m-sidebar;
+@source-list-bg: @m-sidebar;
+@source-list-active-bg: @m-selected;
+@source-list-active-color: @m-fg;
+
+@list-bg: @m-list;
+@list-border: @m-border;
+@list-focused-bg: @m-row-selected;
+@list-focused-color: @m-fg;
+@list-focused-border: @m-row-selected;
+@list-selected-bg: @m-accent-soft;
+@list-selected-color: @m-fg;
+@list-selected-border: @m-accent-soft;
+
+@menu-item-color-hover: @m-hover;
+@menu-item-color-selected: @m-active;
+@menu-text-color-selected: @m-fg;
+
+@component-active-color: @m-accent;
+@component-active-bg: @m-surface;

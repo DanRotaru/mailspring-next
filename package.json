@@ -1,0 +1,16 @@
+{
+  "name": "mailspring-next",
+  "title": "Next Theme",
+  "displayName": "Next Theme",
+  "theme": "ui",
+  "main": "./lib/main",
+  "version": "1.0.0",
+  "description": "A shadcn/ui-style theme with built-in dark mode, sender avatars, a collapsible sidebar, a refresh button and four icon packs.",
+  "scripts": {
+    "build": "node scripts/release.js"
+  },
+  "license": "MIT",
+  "engines": {
+    "mailspring": "*"
+  }
+}

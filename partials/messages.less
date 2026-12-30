@@ -1,0 +1,341 @@
+//
+// Message list — each message is a shadcn card on a muted canvas.
+//
+
+#message-list,
+body.platform-win32 #message-list {
+  background: @m-canvas;
+
+  .messages-wrap .scroll-region-content-inner {
+    padding: @spacing-half @spacing-standard @spacing-double;
+  }
+
+  .message-subject-wrap .message-subject {
+    color: @m-fg;
+    font-weight: @font-weight-semi-bold;
+    letter-spacing: -0.015em;
+  }
+
+  .message-subject-wrap .thread-injected-mail-labels {
+    height: auto !important;
+    align-items: center;
+    vertical-align: 2px;
+    .mail-label.mail-label {
+      margin: 0 4px 0 0;
+    }
+  }
+
+  .message-item-wrap {
+    padding-bottom: @spacing-half;
+
+    .message-item-white-wrap {
+      background: @m-surface;
+      border: 1px solid @m-border;
+      border-radius: @m-radius-xl;
+      box-shadow: @m-shadow-sm;
+    }
+
+    // Collapsed messages read as quiet rows, not cards.
+    &.collapsed .message-item-white-wrap {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      padding: 8px 0;
+      border-radius: @m-radius-lg;
+      transition: background-color 100ms ease-out;
+    }
+    // One line each, with no more room around it than a list row has.
+    &.collapsed {
+      padding-bottom: 0;
+      .message-item-area {
+        padding-bottom: 0;
+      }
+      .collapsed-attachment {
+        margin-top: -10px;
+        margin-bottom: -10px;
+      }
+    }
+    &.collapsed:hover .message-item-white-wrap {
+      background: @m-hover;
+    }
+  }
+
+  // Every message sits in its own list item.
+  [role='listitem']:has(> .collapsed) + [role='listitem'] > .message-item-wrap:not(.collapsed) {
+    margin-top: 6px;
+  }
+
+  .minified-bundle {
+    margin: 4px 0 10px;
+    .msg-lines {
+      margin-top: 0;
+    }
+    .num-messages {
+      margin-top: -10px;
+      border-radius: 999px;
+      border: 1px solid @m-border;
+      background: @m-surface;
+      color: @m-fg-subtle;
+      font-size: @font-size-smaller;
+      font-weight: @font-weight-medium;
+    }
+    .msg-line {
+      border-top: 1px solid @m-border;
+      background-color: @m-muted;
+      box-shadow: none;
+      border-radius: @m-radius-lg @m-radius-lg 0 0;
+    }
+  }
+
+  .header-row .header-label {
+    color: @m-fg-subtle;
+  }
+
+  .collapsed-from {
+    color: @m-fg;
+    font-weight: @font-weight-medium;
+  }
+  .collapsed-snippet,
+  .collapsed-timestamp {
+    color: @m-fg-subtle;
+  }
+
+  .message-header-right {
+    top: 0;
+    align-items: center;
+    height: 28px;
+    .message-time {
+      min-width: 0;
+      margin-right: 10px;
+    }
+  }
+
+  .header-toggle-control {
+    border-radius: @m-radius-sm;
+  }
+  // Shown over the avatar and the names only, not over the whole email.
+  @people: ~':is(.next-avatar, .participant-label, .collapsed-participants > .participant-name, .participant, .header-toggle-control)';
+  .message-header:not(:has(@{people}:hover)) > .header-toggle-control {
+    display: none !important;
+  }
+
+  // Expanded details: as plain blocks they flow around the date and buttons
+  // instead of moving below them, and long addresses wrap.
+  .message-participants:has(> .expanded-participants) {
+    display: block;
+  }
+  .expanded-participants .participant-name:not(.from-contact) .participant {
+    display: inline; // the first one stays beside its label
+  }
+  .expanded-participants .participant {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  // Reply affordance under the last message.
+  .footer-reply-area-wrap {
+    margin: 6px auto 12px auto;
+    background: @m-surface;
+    border: 1px solid @m-border;
+    border-top: 1px solid @m-border;
+    border-radius: @m-radius-xl;
+    box-shadow: @m-shadow-sm;
+    color: @m-fg-subtle;
+    transition: border-color 120ms ease-out, color 120ms ease-out;
+
+    &:hover {
+      border-color: @m-border-strong;
+      color: @m-fg-muted;
+    }
+  }
+}
+
+// The title is in the top bar: only labels and thread buttons are left here.
+.next-subject-in-toolbar #message-list .message-subject-wrap .message-subject {
+  display: none;
+}
+
+// ------------------------------------------------------------- translation
+.translate-message-header.translate-message-header {
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid @m-border;
+  border-radius: @m-radius-lg;
+  background: @m-muted;
+  color: @m-fg-muted;
+  font-size: @font-size-small;
+
+  .message.message {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    line-height: 18px;
+    .note {
+      color: @m-fg-subtle;
+      font-size: @font-size-smaller;
+      opacity: 1;
+    }
+  }
+  .actions {
+    flex-direction: row;
+    flex-shrink: 0;
+    gap: 6px;
+  }
+  .actions .action.action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-width: 0;
+    height: 28px;
+    min-height: 28px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: @m-radius;
+    background: @m-surface;
+    box-shadow: 0 0 0 1px @m-border-strong;
+    color: @m-fg;
+    font-weight: @font-weight-medium;
+    &:hover {
+      background: @m-hover;
+    }
+    &.button-dropdown {
+      padding: 0;
+    }
+    .only-item {
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      font-size: inherit;
+      font-weight: inherit;
+      img.content-mask {
+        margin: 0;
+        background: @m-fg-subtle;
+      }
+    }
+  }
+}
+
+// ------------------------------------- unsubscribe and translation, position
+// They share a slot above the email with other notices, so the slot dissolves
+// and only the one in question is moved to the end.
+.next-bar-below(@bar, @order) {
+  .message-item-area > span:has(@{bar}) {
+    display: flex;
+    flex-direction: column;
+    > * {
+      flex-shrink: 0;
+    }
+    > div:has(@{bar}) {
+      display: contents !important;
+      > * {
+        width: 100%;
+      }
+      > *:has(@{bar}),
+      > @{bar} {
+        order: @order !important;
+      }
+    }
+    > a {
+      align-self: flex-start;
+    }
+  }
+}
+.next-unsubscribe-below {
+  .next-bar-below(~'.unsubscribe-action', 9);
+  .unsubscribe-action {
+    display: block;
+    margin: 12px 0;
+  }
+}
+.next-translation-below {
+  .next-bar-below(~'.translate-message-header', 10);
+}
+.next-unsubscribe-off .unsubscribe-action,
+.next-translation-off .translate-message-header.translate-message-header {
+  display: none;
+}
+
+// Quoted-text toggle ("...") inside a message body.
+.quoted-text-control,
+body.platform-win32 .quoted-text-control {
+  background: @m-muted;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+  color: @m-fg-subtle;
+  &:hover {
+    background: @m-active;
+    color: @m-fg-muted;
+    box-shadow: none;
+  }
+}
+
+// Right-hand thread sidebar
+.column-MessageListSidebar {
+  background-color: @m-sidebar;
+  border-left: 1px solid @m-border;
+  color: @m-fg-muted;
+}
+
+.sidebar-section,
+body.platform-win32 .sidebar-section {
+  border: 1px solid @m-border;
+  border-radius: @m-radius-xl;
+  background: @m-surface;
+  box-shadow: @m-shadow-sm;
+  margin: 8px;
+
+  h2 {
+    color: @m-fg-subtle;
+    letter-spacing: 0.04em;
+    &:after {
+      background-image: none;
+      background-color: @m-border;
+      height: 1px;
+      bottom: -9px;
+    }
+  }
+}
+
+// Attachments as bordered cards.
+.nylas-attachment-item {
+  .inner {
+    border-radius: @m-radius-lg;
+    background: @m-surface;
+  }
+  .file-info-wrap {
+    background-color: @m-surface;
+    border: 1px solid @m-border;
+    border-right: none;
+    border-top-left-radius: @m-radius-lg;
+    border-bottom-left-radius: @m-radius-lg;
+    .file-name {
+      color: @m-fg;
+    }
+    .file-size {
+      color: @m-fg-subtle;
+    }
+  }
+  .file-action-icon {
+    background-color: @m-surface;
+    border: 1px solid @m-border;
+    border-top-right-radius: @m-radius-lg;
+    border-bottom-right-radius: @m-radius-lg;
+  }
+}
+
+// Round avatars and contact chips everywhere.
+.contact-profile-photo,
+img.profile-photo {
+  border-radius: 999px;
+}
+
+.find-in-thread {
+  background: @m-canvas;
+  &.enabled {
+    border-bottom: 1px solid @m-border;
+  }
+}

@@ -1,0 +1,447 @@
+//
+// Controls — buttons, inputs, menus, popovers, modals, switches, tokens.
+// Windows ships square chrome in the base theme, so a number of these rules
+// exist to undo `border-radius: 0` and the 2px box-shadow "borders".
+//
+
+// ----------------------------------------------------------------- buttons
+.btn,
+body.platform-win32 .btn {
+  height: @m-control-height;
+  line-height: (@m-control-height - 2px);
+  padding: 0 12px;
+  border: 1px solid @m-border;
+  border-radius: @m-radius;
+  background: @m-surface;
+  color: @m-fg;
+  font-size: @font-size-small;
+  font-weight: @font-weight-medium;
+  box-shadow: @m-shadow-sm;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+
+  img.content-mask {
+    background-color: @m-fg;
+  }
+
+  &:hover {
+    background: @m-muted;
+  }
+  &:active {
+    background: @m-active;
+  }
+  &:focus-visible {
+    outline: 2px solid @m-ring;
+    outline-offset: 2px;
+  }
+
+  &.btn-large {
+    height: (@m-control-height + 6px);
+    line-height: (@m-control-height + 4px);
+    padding: 0 16px;
+    font-size: @font-size-base;
+  }
+  &.btn-small {
+    height: (@m-control-height - 4px);
+    line-height: (@m-control-height - 6px);
+    padding: 0 10px;
+    font-size: @font-size-smaller;
+  }
+
+  &.btn-disabled,
+  &.btn-disabled:active {
+    opacity: 0.5;
+    background: @m-surface;
+    color: @m-fg-subtle;
+  }
+
+  // Primary — shadcn's near-black (light) / near-white (dark) solid button.
+  &.btn-emphasis,
+  &.btn-emphasis:active {
+    background: @m-primary;
+    background-image: none;
+    color: @m-primary-fg;
+    border: 1px solid @m-primary;
+    border-radius: @m-radius;
+    box-shadow: @m-shadow-sm;
+    img.content-mask {
+      background-color: @m-primary-fg;
+    }
+    &:before {
+      display: none;
+    }
+    &:hover {
+      background: @m-primary-hover;
+      border-color: @m-primary-hover;
+      border-radius: @m-radius;
+    }
+  }
+
+  &.btn-action {
+    background: @m-primary;
+    border: 1px solid @m-primary;
+    color: @m-primary-fg;
+    img.content-mask {
+      background-color: @m-primary-fg;
+    }
+    &:hover {
+      background: @m-primary-hover;
+    }
+  }
+
+  &.btn-danger,
+  .btn-destructive {
+    background: @m-destructive;
+    border: 1px solid @m-destructive;
+    color: #ffffff;
+    border-radius: @m-radius;
+    img.content-mask {
+      background-color: #ffffff;
+    }
+    &:hover {
+      background: @m-destructive-hover;
+      border-radius: @m-radius;
+    }
+  }
+}
+
+// Icon-only / ghost buttons
+.btn-icon {
+  color: @m-fg-subtle;
+  border-radius: @m-radius-sm;
+  img.content-mask {
+    background-color: @m-fg-subtle;
+  }
+  &:hover {
+    color: @m-fg;
+    img.content-mask {
+      background-color: @m-fg;
+    }
+  }
+}
+
+// Button + dropdown-arrow pairs: one outlined control with a divider.
+.button-dropdown,
+body.platform-win32 .button-dropdown {
+  .primary-item,
+  .secondary-picker,
+  .only-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    position: static;
+    height: 28px;
+    margin: 0;
+    padding: 0 9px;
+    border: 1px solid @m-border;
+    border-radius: @m-radius;
+    background: @m-surface;
+    box-shadow: @m-shadow-sm;
+    color: @m-fg;
+    line-height: 1;
+    vertical-align: top;
+    img.content-mask {
+      margin: 0;
+      background-color: currentColor;
+    }
+    &:hover {
+      background: @m-muted;
+    }
+  }
+  .primary-item {
+    border-radius: @m-radius 0 0 @m-radius;
+  }
+  .secondary-picker {
+    padding: 0 5px;
+    border-left: 0;
+    border-radius: 0 @m-radius @m-radius 0;
+  }
+  .secondary-items,
+  &.open.open-down .secondary-items,
+  &.open.open-up .secondary-items {
+    padding: 4px;
+    background: @m-elevated;
+    border-radius: @m-radius-lg;
+    box-shadow: @m-shadow-lg, 0 0 0 1px @m-border;
+    .menu .content-container {
+      padding: 0;
+    }
+    .menu .item {
+      padding: 5px 8px;
+      border-radius: @m-radius-sm;
+      line-height: 20px;
+      &:hover {
+        background: @m-hover;
+      }
+    }
+  }
+  &.open.open-down .secondary-items {
+    transform: translate(0, 4px);
+  }
+
+  &.btn-emphasis {
+    .primary-item,
+    .secondary-picker,
+    .only-item {
+      border-color: @m-primary;
+      background: @m-primary;
+      box-shadow: @m-shadow-sm;
+      color: @m-primary-fg;
+      &::before {
+        display: none;
+      }
+      &:hover {
+        border-color: @m-primary-hover;
+        background: @m-primary-hover;
+        box-shadow: @m-shadow-sm;
+      }
+    }
+    .primary-item,
+    .primary-item:hover {
+      border-radius: @m-radius 0 0 @m-radius;
+    }
+    .secondary-picker,
+    .secondary-picker:hover {
+      border-left: 1px solid color-mix(in srgb, @m-primary-fg 25%, @m-primary);
+      border-radius: 0 @m-radius @m-radius 0;
+    }
+  }
+}
+
+// ------------------------------------------------------------------ inputs
+@m-input-selectors: ~"input[type='text'], input[type='email'], input[type='date'], input[type='datetime'], input[type='datetime-local'], input[type='month'], input[type='number'], input[type='password'], input[type='search'], input[type='tel'], input[type='time'], input[type='url'], textarea, select";
+
+.m-input-skin() {
+  padding: 4px 10px;
+  background: @m-input-bg;
+  color: @m-fg;
+  border: 1px solid @m-border;
+  border-radius: @m-radius;
+  box-shadow: none;
+  transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
+
+  &::placeholder {
+    color: @m-fg-subtle;
+  }
+  &:focus {
+    border: 1px solid @m-ring;
+    border-radius: @m-radius;
+    box-shadow: 0 0 0 3px @m-ring-soft;
+    outline: none;
+  }
+  &:disabled {
+    background: @m-muted;
+    color: @m-fg-subtle;
+    opacity: 1;
+  }
+}
+
+@{m-input-selectors} {
+  .m-input-skin();
+}
+
+body.platform-win32 {
+  @{m-input-selectors} {
+    .m-input-skin();
+  }
+}
+select,
+body.platform-win32 select:not(.RichEditor-toolbar select) {
+  padding-right: 26px;
+}
+
+// ------------------------------------------------------------------- menus
+.menu {
+  // Recipient fields are menus too, but lay themselves out.
+  &:not(.tokenizing-field) .header-container {
+    background-color: transparent;
+    border-bottom: 1px solid @m-border;
+    padding: 6px;
+  }
+  &:not(.tokenizing-field) .content-container {
+    background: transparent;
+    padding: 4px;
+  }
+  .item {
+    border-radius: @m-radius-sm;
+    padding: 5px 8px;
+    color: @m-fg;
+    font-size: @font-size-small;
+
+    .secondary {
+      color: @m-fg-subtle;
+    }
+  }
+  .item.divider {
+    color: @m-fg-subtle;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    background: transparent;
+  }
+  .item.selected,
+  .item:active {
+    background-color: @m-accent;
+    color: @m-accent-fg;
+    .primary {
+      color: @m-accent-fg;
+    }
+    .secondary {
+      color: fade(#ffffff, 70%);
+    }
+  }
+  .item:not(.active):not(.selected):hover {
+    background-color: @m-hover;
+  }
+}
+
+.dropdown-menu .menu {
+  background: @m-elevated;
+  padding: 0;
+  border-radius: @m-radius-lg;
+  box-shadow: @m-shadow-lg, 0 0 0 1px @m-border;
+}
+
+// --------------------------------------------------------------- popovers
+.fixed-popover-container .fixed-popover,
+body.platform-win32 .fixed-popover {
+  background-color: @m-elevated;
+  border-radius: @m-radius-lg;
+  box-shadow: @m-shadow-lg, 0 0 0 1px @m-border;
+
+  .menu .header-container,
+  .menu .footer-container {
+    border-radius: @m-radius-lg @m-radius-lg 0 0;
+  }
+}
+.fixed-popover-container .fixed-popover-pointer {
+  background-color: @m-elevated;
+}
+.fixed-popover-container .fixed-popover-pointer.shadow {
+  background-color: fade(@m-shadow-color, 35%);
+}
+
+.fixed-popover .menu.menu {
+  background: transparent;
+  .header-container input {
+    padding-left: 10px;
+  }
+  .item.selected img.content-mask,
+  .item.active img.content-mask {
+    background-color: @m-fg;
+  }
+}
+
+// ----------------------------------------------------------------- modals
+.modal-container {
+  background-color: fade(@m-scrim, 0%);
+  &.animate {
+    background-color: fade(@m-scrim, 55%);
+    backdrop-filter: blur(2px);
+  }
+}
+.modal,
+body.platform-win32 .modal {
+  background: @m-elevated;
+  border-radius: @m-radius-xl;
+  box-shadow: @m-shadow-lg, 0 0 0 1px @m-border;
+  overflow: hidden;
+}
+
+// ---------------------------------------------------------------- switches
+.slide-switch {
+  height: 20px;
+  width: 36px;
+  border-radius: 999px;
+  background-color: @m-switch-off;
+  box-shadow: none;
+  transition: background-color 150ms ease-out;
+
+  .handle {
+    width: 16px;
+    height: 16px;
+    top: 2px;
+    left: 2px;
+    border-radius: 999px;
+    background-color: #ffffff;
+    box-shadow: 0 1px 2px fade(@m-shadow-color, 60%);
+  }
+  &.active {
+    background-color: @m-accent;
+    .handle {
+      left: 18px;
+    }
+  }
+}
+
+// ------------------------------------------------------- recipient tokens
+.tokenizing-field,
+body.platform-win32 .tokenizing-field {
+  .content-container:not(.empty) {
+    padding: 4px;
+    background: @m-elevated;
+    border: 0;
+    border-radius: @m-radius-lg;
+    box-shadow: @m-shadow-lg, 0 0 0 1px @m-border;
+  }
+  .token {
+    background: @m-muted;
+    background-image: none;
+    border: 1px solid @m-border;
+    border-radius: 999px;
+    color: @m-fg;
+    padding: 0 4px 0 9px;
+
+    &:hover {
+      background: @m-active;
+      background-image: none;
+    }
+    &.selected,
+    &.dragging {
+      background: @m-accent;
+      background-image: none;
+      border-color: @m-accent;
+      color: @m-accent-fg;
+    }
+    &.invalid {
+      border-color: @m-destructive;
+    }
+  }
+  .tokenizing-field-input input {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    &:focus {
+      border: 0;
+      box-shadow: none;
+    }
+  }
+}
+body.is-blurred .tokenizing-field .token:not(.invalid) {
+  background: @m-muted;
+}
+
+// -------------------------------------------------------- misc components
+.search-bar input.search,
+.menu .header-container input {
+  border-radius: @m-radius;
+}
+
+.editable-list,
+.editable-table {
+  border: 1px solid @m-border;
+  border-radius: @m-radius-lg;
+  overflow: hidden;
+
+  .list-item.selected,
+  .editable-list-item.selected {
+    background: @m-accent;
+    color: @m-accent-fg;
+  }
+}
+
+.code-snippet,
+pre.code-snippet {
+  border: 1px solid @m-border;
+  border-radius: @m-radius-lg;
+  background: @m-muted;
+}

@@ -1,0 +1,55 @@
+//
+// Navigation rail and the rounded panel the mailbox sits in.
+//
+
+.nav-rail-frame,
+body.platform-win32 .nav-rail-frame,
+body.platform-linux .nav-rail-frame,
+.nav-rail {
+  background: @m-chrome;
+}
+
+.nav-rail {
+  .nav-rail-item {
+    width: @m-control-height;
+    height: @m-control-height;
+    margin: 0 0 4px;
+    border-radius: @m-radius;
+    color: @m-fg-subtle;
+    transition: background-color 120ms ease-out;
+
+    img.content-mask,
+    .view-icon {
+      background-color: @m-fg-subtle;
+    }
+    &:hover {
+      background: @m-active;
+      img.content-mask,
+      .view-icon {
+        background-color: @m-fg;
+      }
+    }
+    &.active {
+      background: @m-surface;
+      box-shadow: 0 0 0 1px @m-border, @m-shadow-sm;
+      img.content-mask,
+      .view-icon {
+        background-color: @m-fg;
+      }
+    }
+    .nav-rail-item-badge {
+      background: @m-accent;
+      color: @m-accent-fg;
+      box-shadow: 0 0 0 2px @m-chrome;
+    }
+  }
+  .nav-rail-section::before {
+    border-top-color: @m-border;
+  }
+}
+
+.nav-rail-content {
+  margin: 0 6px 6px 0;
+  border: 1px solid @m-border;
+  border-radius: @m-radius-lg;
+}
