@@ -1,0 +1,84 @@
+//
+// Styles injected into the <iframe> that renders the message body.
+// The `.ignore-in-parent-frame` wrapper is stripped before injection, and
+// keeps these rules from leaking into the app window.
+//
+.ignore-in-parent-frame {
+  #inbox-html-wrapper {
+    color: @m-fg;
+    font-family: @m-font-stack;
+  }
+
+  #inbox-plain-wrapper {
+    color: @m-fg;
+  }
+
+  a {
+    color: @m-link;
+  }
+  // Emails with their own background are shown on white, even in dark mode.
+  a:where(.has-background *) {
+    color: #2563eb;
+  }
+  a:hover {
+    color: @m-link-hover;
+  }
+
+  blockquote {
+    border-left: 2px solid rgba(127, 127, 135, 0.4);
+    padding: 0 0 0 12px;
+    color: inherit;
+  }
+
+  code {
+    background: rgba(127, 127, 135, 0.13);
+    border-radius: @m-radius-sm;
+  }
+  // No background here: Mailspring would take it for the email's own and show
+  // the whole email on white in dark mode.
+  pre {
+    border: 1px solid @m-border;
+    padding: 10px 12px;
+    border-radius: @m-radius-lg;
+    overflow-x: auto;
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid @m-border;
+  }
+
+  search-match,
+  .search-match {
+    border-radius: @m-radius-sm;
+    box-shadow: none;
+  }
+
+  .inline-download-prompt {
+    border: 1px solid @m-border;
+    border-radius: @m-radius;
+    background: @m-muted;
+    color: @m-fg;
+    padding: 5px 10px;
+    &:hover {
+      border-color: @m-border-strong;
+      color: @m-fg;
+    }
+  }
+
+  // Mailspring's dark view inverts an email that has its own background, which
+  // turns white into black. Lifting everything darker than the card to the
+  // card's color makes the two match. Emails left on white are not affected.
+  & when (lightness(@m-surface) < 50%) {
+    // `body >` keeps this out of the print window, which has white paper.
+    html:has(> body > #inbox-html-wrapper.has-background:not(.has-light-text)) {
+      &,
+      > body {
+        background: @m-surface !important;
+      }
+      > body > #inbox-html-wrapper {
+        mix-blend-mode: lighten;
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+//
+// Icons. Mailspring draws its own as masked <img> tags; the rules generated in
+// icons-map.less swap the mask for the matching icon of the chosen pack.
+//
+.next-mask() {
+  width: var(--ni-size, 16px) !important;
+  height: var(--ni-size, 16px) !important;
+  zoom: 1 !important;
+  flex-shrink: 0;
+  object-position: 10000px !important;
+  -webkit-mask: var(--ni) center / contain no-repeat !important;
+  &:not(.content-mask) {
+    background-color: currentColor;
+  }
+}
+
+.next-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--ni-size, 16px);
+  height: var(--ni-size, 16px);
+  background: currentColor;
+  -webkit-mask: var(--ni) center / contain no-repeat;
+}
+
+@import 'icons-map';
+
+.nav-rail-item {
+  --ni-size: 18px;
+}
+
+// These two are inline SVGs rather than images.
+.item-compose svg,
+.activity-toolbar-icon {
+  width: 16px !important;
+  height: 16px !important;
+  flex-shrink: 0;
+  background: currentColor;
+  -webkit-mask: var(--ni) center / contain no-repeat;
+  > * {
+    display: none;
+  }
+}
+.item-compose svg {
+  --ni: var(--ni-compose);
+}
+.activity-toolbar-icon {
+  --ni: var(--ni-bell);
+}

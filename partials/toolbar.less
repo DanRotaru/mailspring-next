@@ -1,0 +1,644 @@
+//
+// Toolbar: one 48px bar in which every control is centered on the same line.
+// Icon buttons are all 32px squares, whichever plugin draws them.
+//
+
+.next-icon-button() {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: @m-control-height;
+  min-width: @m-control-height;
+  height: @m-control-height;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: @m-radius;
+  background: transparent;
+  box-shadow: none;
+  color: @m-fg-muted;
+  line-height: 1;
+  opacity: 1;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+
+  img.content-mask,
+  svg {
+    margin: 0;
+    opacity: 1;
+  }
+  img.content-mask {
+    background-color: currentColor;
+  }
+  &:hover {
+    background: @m-active;
+    color: @m-fg;
+    img.content-mask {
+      background-color: currentColor;
+    }
+  }
+  &:active {
+    background: @m-active;
+  }
+}
+
+.sheet-toolbar-container,
+body.platform-win32 .sheet-toolbar-container,
+body.platform-linux .sheet-toolbar-container,
+body.is-blurred .sheet-toolbar-container,
+body.platform-win32.is-blurred .sheet-toolbar-container {
+  background: @m-chrome;
+  color: @m-fg;
+}
+
+.sheet-toolbar,
+body.platform-win32 .sheet-toolbar {
+  height: @m-toolbar-height;
+  min-height: @m-toolbar-height;
+  max-height: @m-toolbar-height;
+  border-bottom: 1px solid @m-border;
+
+  [role='toolbar'],
+  .item-container {
+    height: 100%;
+  }
+  .item-container {
+    align-items: center;
+    gap: 2px;
+  }
+
+  .item-container .window-title {
+    line-height: @m-toolbar-height;
+    font-weight: @font-weight-medium;
+    color: @m-fg;
+  }
+
+  .item-back {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: @m-control-height;
+    margin: 0 0 0 8px;
+    padding: 0 10px 0 8px;
+    border-radius: @m-radius;
+    &:hover {
+      background: @m-active;
+    }
+    .item-back-title {
+      font-size: @font-size-base;
+      font-weight: @font-weight-semi-bold;
+      line-height: 1;
+      color: @m-fg;
+    }
+  }
+}
+
+// Windows puts its title bar above this one, which already leaves room there.
+// Bars further down, over an email in the stacked layout, stay as they are.
+body.platform-win32 .sheet-toolbar:not(.thread-list-vertical > .sheet-toolbar) {
+  @height: (@m-toolbar-height - 6px);
+  height: @height;
+  min-height: @height;
+  max-height: @height;
+  .item-container {
+    box-sizing: border-box;
+    padding-bottom: 6px;
+  }
+  .item-container .window-title {
+    line-height: (@height - 6px);
+  }
+  .selection-bar {
+    height: @height;
+    .absolute {
+      height: (@height - 1px);
+      .inner {
+        box-sizing: border-box;
+        padding-bottom: 5px;
+      }
+    }
+  }
+}
+
+// ------------------------------------------------------------ icon buttons
+body .sheet-toolbar .btn.btn-toolbar,
+body.platform-win32 .sheet-toolbar .sheet-toolbar-container .btn.btn-toolbar,
+body.is-blurred .sheet-toolbar .sheet-toolbar-container .btn.btn-toolbar,
+body .sheet-toolbar button.btn-ghost,
+body .sheet-toolbar .next-toolbar-button {
+  .next-icon-button();
+
+  &.btn-disabled,
+  &.btn-disabled:hover,
+  &:disabled {
+    background: transparent;
+    opacity: 0.4;
+  }
+  &[aria-pressed='true'],
+  &.active {
+    color: @m-fg;
+  }
+}
+
+// Buttons that carry a text label grow to fit it.
+body .sheet-toolbar .btn.btn-toolbar:not(.narrow):not(:has(> img)):not(:has(> svg)) {
+  width: auto;
+  padding: 0 12px;
+}
+
+.sheet-toolbar .next-toolbar-button.spinning .next-icon {
+  animation: next-spin 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes next-spin {
+  to {
+    transform: rotate(720deg);
+  }
+}
+
+// Joined groups become a run of ghost buttons.
+body .sheet-toolbar .button-group {
+  display: flex;
+  align-items: center;
+  height: @m-control-height;
+  margin: 0;
+  padding: 0;
+  gap: 2px;
+  background: transparent;
+  box-shadow: none;
+  .btn.btn-toolbar.btn-toolbar {
+    border-radius: @m-radius;
+  }
+}
+// Some buttons come wrapped in a region that would otherwise stretch to the
+// full bar and leave them at its top.
+.sheet-toolbar .key-commands-region:has(> .btn-toolbar) {
+  display: flex;
+  align-items: center;
+  height: @m-control-height;
+  gap: 2px;
+}
+.sheet-toolbar .message-toolbar-items {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 2px;
+  > div {
+    align-items: center;
+  }
+}
+// An email opened over the list brings its own bar, which lies on top of the
+// list's. Where bars are see-through both would show.
+.sheet-toolbar > [inert] {
+  visibility: hidden;
+}
+
+// Stacked layout: the email's buttons, between the list and the email.
+.thread-list-vertical > .sheet-toolbar.sheet-toolbar.sheet-toolbar {
+  @height: (@m-control-height + 8px);
+  flex-shrink: 0;
+  height: @height;
+  min-height: @height;
+  max-height: @height;
+  border-bottom: 0;
+  background: @m-canvas;
+  &:not(:has(button)) {
+    display: none;
+  }
+  > div {
+    align-items: center;
+    gap: 2px;
+    box-sizing: border-box;
+    padding: 8px 16px 0;
+  }
+}
+
+// Over an email the groups dissolve into one row, whose order and dividers come
+// from lib/toolbar-layout.js.
+.toolbar-MessageList,
+.thread-list-vertical > .sheet-toolbar {
+  --next-divider: @m-border-strong;
+  .message-toolbar-items.message-toolbar-items,
+  .message-toolbar-items > div,
+  .message-toolbar-items .button-group.button-group,
+  .message-toolbar-items .key-commands-region.key-commands-region {
+    display: contents !important;
+  }
+  // While switching emails the old buttons fade out beside the new ones.
+  .message-toolbar-items > .opacity-125ms-exit:not(:only-child) {
+    display: none !important;
+  }
+}
+
+// Mailspring leaves empty placeholders that would each add a gap.
+.sheet-toolbar .item-container > span:empty {
+  display: none;
+}
+
+// ------------------------------------------------------- title in the bar
+.next-toolbar-subject {
+  order: -10;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 10px 0 14px;
+  overflow: hidden;
+  color: @m-fg;
+  font-weight: @font-weight-semi-bold;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sheet-toolbar .item-container:has(> .next-toolbar-subject) > .item-spacer {
+  display: none;
+}
+
+// A long set of actions over a narrow message column tightens up instead of
+// running off the window.
+.toolbar-MessageList {
+  container-type: inline-size;
+}
+.tight-buttons(@width) {
+  .btn.btn-toolbar.btn-toolbar.btn-toolbar,
+  button.btn-ghost.mode-toggle.mode-toggle,
+  .next-toolbar-button.next-toolbar-button.next-toolbar-button {
+    width: @width;
+    min-width: @width;
+  }
+}
+@container (max-width: 540px) {
+  body .sheet-toolbar .sheet-toolbar-container .item-container.item-container {
+    gap: 0;
+    .tight-buttons(29px);
+  }
+}
+// The title needs the room sooner.
+@container (max-width: 860px) {
+  body .sheet-toolbar .sheet-toolbar-container .item-container.item-container:has(> .next-toolbar-subject) {
+    gap: 0;
+    .tight-buttons(29px);
+  }
+}
+
+// ----------------------------------------------------------------- compose
+// Compose starts the bar and the icon buttons end it. Over the mail sidebar the
+// order comes from the settings instead.
+.sheet-toolbar [role='toolbar']:not(.toolbar-RootSidebar) > .item-container:has(> .item-compose) > .item-spacer {
+  order: 50 !important;
+}
+
+body .sheet-toolbar .sheet-toolbar-container .btn.btn-toolbar.item-compose,
+body.platform-win32 .sheet-toolbar .sheet-toolbar-container .btn.btn-toolbar.item-compose,
+body.is-blurred .sheet-toolbar .sheet-toolbar-container .btn.btn-toolbar.item-compose {
+  order: 1;
+  width: auto;
+  gap: 8px;
+  margin: 0 6px 0 0;
+  padding: 0 12px 0 8px;
+  background: @m-primary;
+  color: @m-primary-fg;
+  font-size: @font-size-small;
+  font-weight: @font-weight-medium;
+  box-shadow: @m-shadow-sm;
+
+  &:hover,
+  &:active {
+    background: @m-primary-hover;
+    color: @m-primary-fg;
+  }
+  // Mailspring reserves room for "New Event" / "New Contact" with invisible
+  // labels, which leaves the button lopsided.
+  .text {
+    margin: 0;
+    padding: 0;
+  }
+  span[style*='hidden'] {
+    display: none !important;
+  }
+  svg {
+    color: currentColor;
+  }
+  // In a narrow sidebar Mailspring leaves only the icon.
+  &:not(:has(> span)) {
+    padding: 0 8px;
+  }
+}
+
+// The first button lines up with the navigation bar below it.
+.sheet-toolbar .item-container:has(> .item-compose) {
+  padding-left: 8px;
+}
+
+// Compose as one more icon button.
+body.next-compose-plain .sheet-toolbar .sheet-toolbar-container .btn.btn-toolbar.item-compose.item-compose {
+  width: @m-control-height;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: @m-fg-muted;
+  box-shadow: none;
+  > span {
+    display: none !important;
+  }
+  &:hover,
+  &:active {
+    background: @m-active;
+    color: @m-fg;
+  }
+}
+
+// ---------------------------------------------------------------- activity
+.sheet-toolbar .toolbar-activity {
+  .next-icon-button();
+  position: relative;
+  order: 100;
+
+  // The number tells about unread activity, the icon looks like the others.
+  .activity-toolbar-icon,
+  .activity-toolbar-icon.unread {
+    margin: 0;
+    color: inherit;
+  }
+  .unread-count {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    left: auto;
+    min-width: 14px;
+    height: 14px;
+    margin: 0;
+    padding: 0 3px;
+    border-radius: 999px;
+    background: @m-accent;
+    color: @m-accent-fg;
+    font-size: 9px;
+    font-weight: @font-weight-semi-bold;
+    line-height: 14px;
+    text-align: center;
+  }
+}
+
+// Mailspring spaces the bell out on some systems, which leaves a gap beside it.
+body .sheet-toolbar .toolbar-activity.toolbar-activity {
+  margin: 0;
+  padding: 0;
+}
+
+// Outside of mail it follows Compose; there the settings place it.
+.sheet-toolbar [role='toolbar']:not(.toolbar-RootSidebar) > .item-container:has(> .item-compose) > .toolbar-activity {
+  order: 2;
+  margin: 0;
+}
+
+// ---------------------------------------------------------------- calendar
+body .sheet-toolbar .sheet-toolbar-container .header-controls.header-controls {
+  .side-controls,
+  .agenda-controls {
+    gap: 8px;
+  }
+  .side-controls .btn.btn-toolbar.btn-toolbar {
+    width: auto;
+    padding: 0 12px;
+    background: @m-input-bg;
+    box-shadow: inset 0 0 0 1px @m-border;
+    color: @m-fg;
+    font-size: @font-size-small;
+    font-weight: @font-weight-medium;
+    &:hover {
+      background: @m-hover;
+    }
+  }
+  .view-select {
+    // Drawn by the page instead of the system, so that its list can be styled.
+    select.btn.btn-toolbar.btn-toolbar {
+      appearance: base-select;
+      padding-right: 30px;
+      &:focus,
+      &:focus-visible {
+        outline: none;
+      }
+      &:focus-visible,
+      &:open {
+        background: @m-hover;
+      }
+      &::picker-icon {
+        display: none;
+      }
+      &::picker(select) {
+        appearance: base-select;
+        box-sizing: border-box;
+        min-width: 120px;
+        margin-top: 6px;
+        padding: 4px;
+        border: 1px solid @m-border;
+        border-radius: @m-radius-lg;
+        background: @m-elevated;
+        box-shadow: @m-shadow-lg;
+        color: @m-fg;
+      }
+      option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 28px;
+        padding: 0 8px;
+        border-radius: @m-radius-sm;
+        outline: none;
+        background: transparent;
+        color: @m-fg;
+        font-size: @font-size-small;
+        font-weight: @font-weight-normal;
+        line-height: 28px;
+        &:hover,
+        &:focus-visible {
+          background: @m-hover;
+        }
+        &::checkmark {
+          order: 1;
+          margin-left: 12px;
+          font-size: 12px;
+        }
+      }
+    }
+    img.content-mask {
+      --ni-size: 14px;
+      right: 10px !important;
+      margin: 0;
+      background-color: @m-fg-subtle;
+    }
+  }
+  .nav-arrows button {
+    .next-icon-button();
+  }
+}
+.sheet-toolbar .event-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: @m-control-height;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: @m-radius;
+  background: @m-input-bg;
+  box-shadow: inset 0 0 0 1px @m-border;
+  color: @m-fg;
+  &.focused,
+  &:focus-within {
+    box-shadow: inset 0 0 0 1px @m-ring, 0 0 0 3px @m-ring-soft;
+  }
+  .search-accessory {
+    position: static;
+    margin: 0;
+  }
+  input.event-search-input.event-search-input,
+  input.event-search-input.event-search-input:focus {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .suggestions {
+    top: (@m-control-height + 6px);
+    padding: 4px;
+    border-radius: @m-radius-lg;
+    background: @m-elevated;
+    box-shadow: @m-shadow-lg, 0 0 0 1px @m-border;
+    .suggestion {
+      border-radius: @m-radius-sm;
+      &.selected {
+        background-color: @m-active;
+        .suggestion-title {
+          color: @m-fg;
+        }
+        .suggestion-time,
+        .suggestion-location {
+          color: @m-fg-subtle;
+        }
+      }
+      &:hover:not(.selected) {
+        background-color: @m-hover;
+      }
+    }
+  }
+}
+
+// -------------------------------------------------------- multi-select bar
+.sheet-toolbar .selection-bar,
+body.platform-win32 .sheet-toolbar .selection-bar {
+  height: @m-toolbar-height;
+  .absolute {
+    height: (@m-toolbar-height - 1px);
+    border: 0;
+    background-color: @m-chrome;
+    .inner {
+      align-items: center;
+      height: 100%;
+      .centered {
+        line-height: 1;
+        color: @m-fg-muted;
+      }
+      // "Clear Selection"
+      .centered ~ .btn.btn-toolbar.btn-toolbar.btn-toolbar {
+        width: auto;
+        margin-right: 8px;
+        padding: 0 12px;
+        white-space: nowrap;
+      }
+    }
+  }
+}
+
+// ------------------------------------------------------------------ search
+// Wide (lib/search.js): over the next column's part of the bar.
+body.next-search-wide .sheet-toolbar {
+  .toolbar-ThreadList {
+    z-index: 2;
+    pointer-events: none;
+    .item-container > *:not(.item-spacer) {
+      pointer-events: auto;
+    }
+  }
+  .thread-search-bar {
+    flex: none;
+    width: var(--next-search-width, 450px);
+    max-width: none;
+  }
+}
+.sheet-toolbar .contact-search {
+  margin: 0 6px;
+  padding: 0;
+}
+.sheet-toolbar .contact-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: @m-control-height;
+  padding: 0 10px;
+  background: @m-input-bg;
+  border-radius: @m-radius;
+  box-shadow: inset 0 0 0 1px @m-border;
+  &:focus-within {
+    box-shadow: inset 0 0 0 1px @m-ring, 0 0 0 3px @m-ring-soft;
+  }
+  .search-accessory.search {
+    position: static;
+    margin: 0;
+    color: @m-fg-subtle;
+  }
+  input.contact-search-input.contact-search-input,
+  input.contact-search-input.contact-search-input:focus {
+    flex: 1;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}
+.sheet-toolbar .thread-search-bar {
+  height: @m-control-height;
+  margin: 0 6px;
+  padding: 0 10px;
+  line-height: @m-control-height;
+  background: @m-input-bg;
+  border: 0;
+  border-radius: @m-radius;
+  box-shadow: inset 0 0 0 1px @m-border;
+  color: @m-fg;
+
+  &:focus-within {
+    box-shadow: inset 0 0 0 1px @m-ring, 0 0 0 3px @m-ring-soft;
+  }
+
+  .suggestions {
+    top: (@m-control-height + 6px);
+    padding: 4px;
+    background: @m-elevated;
+    border-radius: @m-radius-lg;
+    box-shadow: @m-shadow-lg, 0 0 0 1px @m-border;
+
+    .suggestion {
+      border-radius: @m-radius-sm;
+      color: @m-fg-muted;
+      &.selected {
+        background-color: @m-active;
+        color: @m-fg;
+        .suggestion-token {
+          color: @m-fg;
+        }
+      }
+      &:hover:not(.selected) {
+        background-color: @m-hover;
+      }
+    }
+    .footer {
+      margin-top: 4px;
+      border-top: 1px solid @m-border;
+      background-color: transparent;
+      color: @m-fg-subtle;
+    }
+  }
+}

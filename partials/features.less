@@ -1,0 +1,1426 @@
+//
+// Avatars, collapsible sidebar and the settings dialog.
+//
+
+// ----------------------------------------------------------------- avatars
+.next-avatar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: hsl(var(--next-hue) 60% 90%);
+  color: hsl(var(--next-hue) 50% 32%);
+  font-size: 14px;
+  font-weight: @font-weight-semi-bold;
+  letter-spacing: 0;
+  line-height: 1;
+  user-select: none;
+
+  &.square {
+    border-radius: 9px;
+  }
+  // Slightly larger than the avatar, which cuts off the pale edge of round logos.
+  img {
+    position: absolute;
+    inset: -1px;
+    width: calc(~'100% + 2px');
+    height: calc(~'100% + 2px');
+    max-width: none;
+    object-fit: cover;
+    opacity: 0;
+    &.loaded {
+      opacity: 1;
+    }
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px @m-hover;
+  }
+}
+.next-dark .next-avatar {
+  background: hsl(var(--next-hue) 35% 24%);
+  color: hsl(var(--next-hue) 70% 82%);
+}
+// White behind see-through logos. It ends before the avatar's edge, where it
+// would shine through as a thin ring on dark backgrounds.
+.next-light .next-avatar:has(img.loaded),
+.next-dark .next-avatar:has(img.loaded) {
+  background: transparent;
+  color: transparent;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    background: #ffffff;
+  }
+}
+.next-dark .next-avatar:has(img.loaded)::after {
+  display: none;
+}
+
+// Both slots sit inside wrappers with an inline `position: relative`.
+.thread-list .thread-injected-mail-labels,
+.message-header .message-header-status {
+  position: static !important;
+}
+.thread-list .next-avatar {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  margin-top: -20px;
+}
+.next-light:not(.next-avatar-center),
+.next-dark:not(.next-avatar-center) {
+  .thread-list-narrow .next-avatar {
+    top: 12px;
+    margin-top: 0;
+  }
+}
+.thread-list:not(.thread-list-narrow) .next-avatar {
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  left: 10px;
+  font-size: 10px;
+  &.square {
+    border-radius: 7px;
+  }
+}
+
+// The avatar is drawn by a slot on the right of the header, so that side gives
+// up its own positioning and the avatar is placed from the header's corner.
+#message-list .message-header:has(.next-avatar) {
+  min-height: 67px;
+  padding-top: 18px;
+  padding-left: 52px;
+  // Sender and recipients: two lines, together as tall as the avatar.
+  .message-participants:not(:has(> .expanded-participants)) {
+    width: auto; // at full width the second line drops below the reply buttons
+    height: 20px;
+    margin: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: 20px;
+  }
+  .message-header-right {
+    position: static;
+  }
+  .message-header-right > *:not(.message-header-status),
+  .message-header-status > *:not(.next-avatar) {
+    position: relative;
+    z-index: 4;
+  }
+  .next-avatar {
+    position: absolute;
+    top: 18px;
+    left: 0;
+  }
+  // The arrow for the details, a small round button on the avatar's lower edge.
+  > .header-toggle-control {
+    top: 48px !important;
+    left: 11px !important;
+    z-index: 5;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 1px solid @m-border;
+    border-radius: 999px;
+    background: @m-elevated;
+    box-shadow: @m-shadow-sm;
+    cursor: pointer;
+    img {
+      --ni: var(--ni-chevron-down) !important;
+      --ni-size: 12px;
+      zoom: 1 !important;
+      margin: 0;
+      background-color: @m-fg-muted;
+    }
+    &:not(.inactive) img {
+      transform: rotate(180deg);
+    }
+    &:hover {
+      border-color: @m-border-strong;
+      img {
+        background-color: @m-fg;
+      }
+    }
+  }
+  &:hover > .header-toggle-control {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+// ----------------------------------------------------- collapsible sidebar
+.next-sidebar-edge {
+  position: fixed;
+  z-index: 40;
+  display: none;
+}
+body.next-sidebar-collapsed {
+  .next-sidebar-edge {
+    display: block;
+  }
+  &.next-sidebar-open .next-sidebar-edge {
+    pointer-events: none;
+  }
+  .column-RootSidebar {
+    position: absolute !important;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    width: var(--next-sidebar-width);
+    border-right: 1px solid @m-border;
+    background: @m-sidebar;
+    transform: translateX(-102%);
+    visibility: hidden;
+    transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1), visibility 0s 180ms;
+  }
+  &.next-sidebar-open .column-RootSidebar {
+    transform: none;
+    visibility: visible;
+    box-shadow: @m-shadow-lg;
+    transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+
+// Either way the bar's left end keeps its buttons, with Compose down to its
+// icon, and the list's part starts after them.
+body.next-sidebar-collapsed,
+body.next-sidebar-strip {
+  .toolbar-RootSidebar {
+    z-index: 2;
+    width: auto !important;
+    .item-container > .item-spacer.item-spacer {
+      display: none !important;
+    }
+    .item-compose > span {
+      display: none !important;
+    }
+    .item-compose.item-compose.item-compose.item-compose {
+      padding: 0 8px;
+    }
+  }
+  .toolbar-RootSidebar + [role='toolbar'] {
+    padding-left: var(--next-toolbar-left, 108px);
+  }
+}
+body.next-compose-plain.next-sidebar-collapsed,
+body.next-compose-plain.next-sidebar-strip {
+  .toolbar-RootSidebar .item-compose.item-compose.item-compose.item-compose {
+    padding: 0;
+  }
+}
+
+// ---------------------------------------------- navigation (lib/layout.js)
+body.next-nav-hidden {
+  .nav-rail {
+    display: none;
+  }
+  .nav-rail-content {
+    margin-left: 6px;
+  }
+}
+
+// The folders join the bar: everything but them sits in the rounded panel.
+@strip: 48px;
+body.next-nav-docked {
+  --next-bar-width: var(--next-sidebar-width);
+
+  .nav-rail-frame {
+    position: relative;
+  }
+  .nav-rail-content {
+    margin: 0 6px 6px 0;
+    border: 0;
+    border-radius: 0;
+    background: @m-chrome;
+  }
+  .column-RootSidebar,
+  .column-RootSidebar .account-sidebar {
+    background: @m-chrome;
+  }
+  .column-RootSidebar {
+    padding-bottom: var(--next-nav-height);
+    .notifications {
+      box-shadow: none;
+    }
+  }
+  // Draws the panel's edge; the ring around it squares off what is behind the
+  // rounded corners.
+  main::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: var(--next-bar-width);
+    z-index: 2;
+    border: 1px solid @m-border;
+    border-radius: @m-radius-lg;
+    box-shadow: 0 0 0 5px @m-chrome;
+    pointer-events: none;
+  }
+
+  .nav-rail {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 3;
+    flex-flow: row wrap;
+    gap: 4px;
+    box-sizing: border-box;
+    width: var(--next-bar-width);
+    padding: 9px 8px 8px;
+    overflow: visible;
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 8px;
+      right: 8px;
+      border-top: 1px solid @m-border-strong;
+    }
+    > div,
+    .nav-rail-section {
+      flex: none !important;
+      flex-flow: row wrap !important;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-rail-section::before {
+      display: none;
+    }
+    // Preferences ends the row.
+    > div:last-child {
+      margin-left: auto;
+    }
+    .nav-rail-item {
+      margin: 0;
+    }
+  }
+}
+
+@keyframes next-label {
+  from {
+    opacity: 0;
+  }
+}
+
+// Collapsed, the bar narrows to icons. The panel that opens under the pointer
+// is the same sidebar at its full width, laid over the list.
+body.next-sidebar-strip {
+  --next-bar-width: @strip;
+
+  .column-RootSidebar {
+    width: @strip !important;
+    min-width: @strip !important;
+    max-width: @strip !important;
+    z-index: 50;
+    > div:first-child {
+      position: absolute !important;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: var(--next-sidebar-width) !important;
+      height: auto !important;
+      background: @m-chrome;
+      clip-path: inset(0 calc(~'100% - @{strip}') 0 0);
+      transition: clip-path 180ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    > .flexbox-handle-horizontal {
+      display: none;
+    }
+  }
+  main::after {
+    transition: left 180ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  &.next-nav-docked {
+    .column-RootSidebar {
+      padding: 0;
+      > div:first-child {
+        box-sizing: border-box;
+        padding-bottom: var(--next-nav-height);
+      }
+    }
+    .nav-rail {
+      flex-flow: column nowrap;
+      width: @strip;
+      > div,
+      .nav-rail-section {
+        flex-flow: column nowrap !important;
+      }
+      > div:last-child {
+        margin-left: 0;
+      }
+    }
+  }
+
+  &.next-sidebar-open {
+    main::after {
+      left: var(--next-sidebar-width);
+    }
+    .column-RootSidebar > div:first-child {
+      clip-path: inset(0 0 0 0);
+    }
+    // The buttons read like the folders above them, so their tooltips can go.
+    &.next-nav-docked .nav-rail {
+      width: var(--next-sidebar-width);
+      .nav-rail-item {
+        align-self: stretch;
+        justify-content: flex-start;
+        gap: 9px;
+        width: 100%;
+        padding: 0 7px;
+        color: @m-fg-muted;
+        font-size: @font-size-small;
+        font-weight: @font-weight-medium;
+        &::after {
+          content: attr(aria-label);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          animation: next-label 140ms ease-out 60ms backwards;
+        }
+        &.active {
+          color: @m-fg;
+        }
+      }
+      .nav-rail-item-badge {
+        top: 9px;
+        right: 8px;
+      }
+    }
+    .nav-rail-tooltip {
+      display: none;
+    }
+  }
+  // The account's name has no icon to leave behind.
+  .account-sidebar-sections > .outline-view:first-child .heading {
+    overflow: hidden;
+    transition: height 180ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  &:not(.next-sidebar-open) .account-sidebar-sections > .outline-view:first-child .heading {
+    height: 0;
+  }
+  &:not(.next-sidebar-open) .column-RootSidebar .outline-view {
+    .heading,
+    .item .name,
+    .item .item-action-button,
+    .item-container > .disclosure-triangle {
+      visibility: hidden;
+    }
+    .item-container {
+      width: 32px;
+    }
+    .item-container:hover > .disclosure-triangle.visible + .item {
+      padding-left: @m-sidebar-pad;
+    }
+    .item-children {
+      padding-left: 0;
+    }
+    // Counts don't fit; a dot says there is something new.
+    .item-count-box {
+      display: none;
+    }
+    .item-count-box.alt-count {
+      position: absolute;
+      top: 5px;
+      right: 4px;
+      display: block;
+      min-width: 0;
+      width: 8px;
+      height: 8px;
+      padding: 0;
+      background: @m-accent;
+      box-shadow: 0 0 0 2px @m-chrome;
+      font-size: 0;
+    }
+  }
+  &:not(.next-sidebar-open) .account-switcher {
+    visibility: hidden;
+  }
+  // It comes and goes with every sync, and would push the icons above it up.
+  &:not(.next-sidebar-open) .sidebar-activity-floating-container {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .column-RootSidebar,
+  .column-RootSidebar > div,
+  main::after,
+  .next-toolbar-button .next-icon {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+// ---------------------------------------------------------- theme settings
+.modal:has(.next-settings) .modal-close {
+  position: absolute !important;
+  top: 18px;
+  right: 18px;
+  margin: 0;
+  opacity: 0.7;
+  &:hover {
+    opacity: 1;
+  }
+}
+.modal:has(.next-settings) {
+  max-width: calc(~'100vw - 40px');
+}
+.next-settings {
+  display: flex;
+  height: 560px;
+  max-height: calc(~'100vh - 60px');
+  overflow: hidden;
+  border-radius: inherit;
+  color: @m-fg;
+  font-size: @font-size-small;
+  line-height: 20px;
+
+  h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: @font-weight-semi-bold;
+    letter-spacing: -0.01em;
+    line-height: 24px;
+  }
+  p {
+    margin: 0 0 8px;
+    color: @m-fg-subtle;
+  }
+  small {
+    color: @m-fg-subtle;
+    font-size: @font-size-smaller;
+    line-height: 16px;
+  }
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: default;
+  }
+
+  // Pages
+  aside {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: 200px;
+    padding: 18px 8px 14px;
+    border-right: 1px solid @m-border;
+    background: @m-sidebar;
+    h2 {
+      margin: 0 8px 14px;
+      font-size: @font-size-small;
+    }
+    button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      height: 32px;
+      margin-bottom: 2px;
+      padding: 0 8px;
+      border-radius: @m-radius;
+      color: @m-fg-muted;
+      font-weight: @font-weight-medium;
+      &:hover {
+        background: @m-hover;
+      }
+      &[aria-selected='true'] {
+        background: @m-active;
+        color: @m-fg;
+      }
+    }
+    footer {
+      margin: auto 8px 0;
+      padding-top: 14px;
+      white-space: nowrap;
+    }
+    footer button {
+      width: auto;
+      margin: 0 -8px 10px;
+    }
+    footer > small {
+      font-size: 11px;
+    }
+    footer a {
+      color: @m-fg;
+      font-weight: @font-weight-medium;
+      text-decoration: none;
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+    .next-credits-theme {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 6px;
+      strong {
+        font-weight: @font-weight-semi-bold;
+      }
+    }
+    footer .next-donate {
+      margin-left: auto;
+      padding: 0 7px;
+      border: 1px solid @m-border;
+      border-radius: @m-radius;
+      background: @m-surface;
+      font-size: @font-size-smaller;
+      line-height: 22px;
+      &:hover {
+        background: @m-hover;
+        text-decoration: none;
+      }
+    }
+  }
+  .next-page {
+    flex: 1;
+    min-width: 0;
+    padding: 18px 24px 24px;
+    overflow-y: auto;
+    > h2 {
+      margin-bottom: 18px;
+    }
+  }
+
+  section + section,
+  .next-reset {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid @m-border;
+  }
+  .next-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  h3 {
+    margin: 0;
+    font-size: @font-size-small;
+    font-weight: @font-weight-semi-bold;
+    line-height: 20px;
+  }
+
+  .next-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 36px;
+    margin: 0;
+    padding: 4px 0;
+    font-weight: @font-weight-normal;
+    &.disabled {
+      opacity: 0.5;
+    }
+  }
+  .next-row-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .next-text-button {
+    flex-shrink: 0;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: @m-radius;
+    box-shadow: inset 0 0 0 1px @m-border-strong;
+    font-weight: @font-weight-medium;
+    &:hover:not(:disabled) {
+      background: @m-hover;
+    }
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
+
+  // Custom color
+  .next-color {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    input[type='color'] {
+      width: 32px;
+      height: 32px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: @m-radius;
+      background: none;
+      box-shadow: 0 0 0 1px @m-border-strong;
+      &::-webkit-color-swatch-wrapper {
+        padding: 3px;
+      }
+      &::-webkit-color-swatch {
+        border: 0;
+        border-radius: @m-radius-sm;
+      }
+    }
+    input[type='text'] {
+      width: 92px;
+      height: 32px;
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+      &[aria-invalid='true'] {
+        box-shadow: 0 0 0 1px @m-destructive;
+      }
+    }
+  }
+  .next-swatches .next-swatch-custom {
+    background: conic-gradient(#ef4444, #f59e0b, #84cc16, #06b6d4, #6366f1, #d946ef, #ef4444);
+  }
+
+  // Color themes
+  .next-themes {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px 8px;
+    button {
+      min-width: 0;
+      color: @m-fg-muted;
+      font-size: @font-size-smaller;
+      line-height: 16px;
+      text-align: center;
+      &:hover .next-theme-picture {
+        box-shadow: 0 0 0 1px @m-fg-subtle;
+      }
+      &[aria-checked='true'] {
+        color: @m-fg;
+        font-weight: @font-weight-medium;
+        .next-theme-picture {
+          box-shadow: 0 0 0 2px @m-accent;
+        }
+      }
+    }
+  }
+  .next-theme-picture {
+    display: block;
+    height: 44px;
+    margin: 2px 2px 6px;
+    padding: 8px 0 0 14px;
+    overflow: hidden;
+    border-radius: @m-radius;
+    box-shadow: 0 0 0 1px @m-border-strong;
+    i {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      height: 100%;
+      padding: 7px 6px;
+      border-radius: @m-radius-sm 0 0 0;
+    }
+    b {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--line);
+      &:nth-child(2) {
+        width: 70%;
+      }
+    }
+  }
+
+  // Navigation
+  .next-navigation {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    button {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2px;
+      padding: 8px 8px 10px;
+      border-radius: @m-radius + 2px;
+      box-shadow: inset 0 0 0 1px @m-border;
+      text-align: left;
+      &:hover {
+        background: @m-hover;
+      }
+      &[aria-checked='true'] {
+        box-shadow: inset 0 0 0 2px @m-accent;
+      }
+    }
+    .next-pack-title,
+    small {
+      padding: 0 2px;
+    }
+  }
+  .next-picture {
+    position: relative;
+    display: flex;
+    gap: 3px;
+    height: 84px;
+    margin-bottom: 6px;
+    padding: 5px;
+    border-radius: @m-radius;
+    background: @m-active;
+    i {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 5px 4px;
+      border-radius: 3px;
+    }
+    b {
+      height: 5px;
+      border-radius: 2px;
+      background: @m-border-strong;
+    }
+    .nav {
+      width: 14px;
+      b {
+        height: 6px;
+        background: @m-accent;
+      }
+    }
+    .folders {
+      width: 34px;
+      background: @m-surface;
+    }
+    .content {
+      flex: 1;
+      background: @m-surface;
+    }
+    .panels {
+      display: flex;
+      flex: 1;
+      gap: 3px;
+    }
+    .email b {
+      width: 55%;
+      background: @m-accent;
+    }
+    &.splitVertical .panels {
+      flex-direction: column;
+    }
+    &.splitVertical .content:not(.email) b:last-child {
+      display: none;
+    }
+    &.hidden .nav {
+      display: none;
+    }
+    &.combined {
+      .nav {
+        position: absolute;
+        bottom: 3px;
+        left: 5px;
+        flex-direction: row;
+        width: 34px;
+        b {
+          flex: 1;
+        }
+      }
+      .folders {
+        background: none;
+      }
+    }
+  }
+
+  // Custom CSS
+  .next-css.next-css {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 220px;
+    margin: 6px 0;
+    padding: 10px 12px;
+    resize: vertical;
+    font-family: 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace;
+    font-size: 12px;
+    font-weight: @font-weight-normal;
+    line-height: 18px;
+    letter-spacing: 0;
+    white-space: pre;
+    tab-size: 2;
+  }
+
+  // Top bar buttons
+  .next-list {
+    margin: 0;
+    padding: 0;
+    border-radius: @m-radius + 2px;
+    box-shadow: inset 0 0 0 1px @m-border;
+    list-style: none;
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 36px;
+      margin: 0;
+      padding: 0 10px;
+      & + li {
+        border-top: 1px solid @m-border;
+      }
+      &:hover {
+        background: @m-hover;
+      }
+      &.dragged {
+        background: @m-accent-soft;
+      }
+      &.quiet {
+        color: @m-fg-subtle;
+      }
+      &.fixed > .next-grip,
+      &.fixed > .next-mini {
+        visibility: hidden;
+      }
+      &.off > .next-icon,
+      &.off > .next-list-title {
+        opacity: 0.45;
+      }
+    }
+  }
+  .next-grip {
+    flex-shrink: 0;
+    width: 8px;
+    height: 15px;
+    color: @m-fg-subtle;
+    background-image: radial-gradient(circle, currentColor 1px, transparent 1.4px);
+    background-size: 4px 5px;
+    cursor: grab;
+  }
+  .next-divider {
+    width: 16px;
+    height: 14px;
+    background: linear-gradient(@m-border-strong, @m-border-strong) center / 1px 100% no-repeat;
+  }
+  .next-list-title {
+    flex: 1;
+    min-width: 0;
+  }
+  .next-list-control {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 78px;
+  }
+  .next-mini {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: @m-radius-sm;
+    color: @m-fg-subtle;
+    &:hover:not(:disabled) {
+      background: @m-active;
+      color: @m-fg;
+    }
+    &:disabled {
+      opacity: 0.3;
+    }
+  }
+
+  .next-segments {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-bottom: 6px;
+    padding: 3px;
+    border-radius: @m-radius + 2px;
+    background: @m-muted;
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 30px;
+      border-radius: @m-radius;
+      color: @m-fg-subtle;
+      font-weight: @font-weight-medium;
+      &:hover {
+        color: @m-fg;
+      }
+      &[aria-checked='true'] {
+        background: @m-surface;
+        color: @m-fg;
+        box-shadow: @m-shadow-sm;
+      }
+    }
+  }
+
+  .next-segments.small {
+    grid-template-columns: none;
+    grid-auto-columns: 76px;
+    grid-auto-flow: column;
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  .next-swatches {
+    display: flex;
+    gap: 6px;
+    button {
+      padding: 3px;
+      border-radius: 999px;
+      box-shadow: inset 0 0 0 2px transparent;
+      &:hover {
+        box-shadow: inset 0 0 0 2px @m-border-strong;
+      }
+      &[aria-checked='true'] {
+        box-shadow: inset 0 0 0 2px @m-fg;
+      }
+      span {
+        display: block;
+        width: 18px;
+        height: 18px;
+        border: 2px solid @m-elevated;
+        border-radius: 999px;
+        box-sizing: content-box;
+      }
+    }
+  }
+
+  .next-packs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    button {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: @m-radius + 2px;
+      box-shadow: inset 0 0 0 1px @m-border;
+      text-align: left;
+      &:hover {
+        background: @m-hover;
+      }
+      &[aria-checked='true'] {
+        box-shadow: inset 0 0 0 2px @m-accent;
+      }
+    }
+  }
+  .next-pack-title {
+    font-weight: @font-weight-medium;
+  }
+  .next-pack-icons {
+    display: flex;
+    gap: 12px;
+    color: @m-fg-muted;
+  }
+
+  .next-switch {
+    flex-shrink: 0;
+    width: 36px;
+    height: 20px;
+    padding: 2px;
+    border-radius: 999px;
+    background: @m-switch-off;
+    transition: background-color 150ms ease-out;
+    span {
+      display: block;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      transition: transform 150ms ease-out;
+    }
+    &[aria-checked='true'] {
+      background: @m-accent;
+      span {
+        transform: translateX(16px);
+      }
+    }
+  }
+  .next-slider {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    output {
+      width: 38px;
+      color: @m-fg-muted;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    input {
+      appearance: none;
+      width: 180px;
+      height: 16px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      cursor: pointer;
+      &:focus {
+        outline: none;
+      }
+      // Filled up to the middle of the thumb.
+      &::-webkit-slider-runnable-track {
+        height: 6px;
+        border-radius: 999px;
+        background: linear-gradient(@m-accent, @m-accent) 0 0 ~'/' calc(~'8px + var(--at) * (100% - 16px)') 100% no-repeat @m-switch-off;
+      }
+      &::-webkit-slider-thumb {
+        appearance: none;
+        box-sizing: border-box;
+        width: 16px;
+        height: 16px;
+        margin-top: -5px;
+        border: 1px solid @m-accent;
+        border-radius: 999px;
+        background: #ffffff;
+        box-shadow: @m-shadow-sm;
+        transition: box-shadow 120ms ease-out;
+      }
+      &:hover::-webkit-slider-thumb,
+      &:focus-visible::-webkit-slider-thumb {
+        box-shadow: 0 0 0 4px @m-ring-soft;
+      }
+    }
+  }
+  button:focus-visible {
+    outline: 2px solid @m-ring;
+    outline-offset: 2px;
+  }
+}
+
+// -------------------------------------------- messages under the folders
+// Account errors, updates and the like. The icon is drawn here for all of them;
+// Mailspring's are white pictures, and some messages have none.
+.column-RootSidebar .notifications.notifications {
+  background: transparent;
+  box-shadow: none;
+}
+.notifications .notification {
+  position: relative;
+  margin: 0 @m-sidebar-gutter 8px;
+  padding: 10px;
+  border: 1px solid @m-border;
+  border-radius: @m-radius-lg;
+  background: @m-elevated;
+  box-shadow: @m-shadow-sm;
+  color: @m-fg;
+  font-size: @font-size-small;
+  line-height: 1.4;
+  &::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 11px;
+    width: 16px;
+    height: 16px;
+    background: @m-fg-muted;
+    -webkit-mask: var(--ni-bell) center / contain no-repeat;
+  }
+  &.error {
+    border-color: color-mix(in srgb, @m-destructive 35%, @m-border);
+    &::before {
+      background: @m-destructive;
+      -webkit-mask-image: var(--ni-spam);
+    }
+  }
+  .icon {
+    display: none;
+  }
+  .title {
+    padding: 0 0 0 25px;
+    font-weight: @font-weight-medium;
+    overflow-wrap: anywhere;
+  }
+  .subtitle {
+    color: @m-fg-muted;
+    font-weight: @font-weight-normal;
+    opacity: 1;
+    &.has-action:hover {
+      color: @m-fg;
+      text-decoration: underline;
+    }
+    &.has-action::after {
+      display: none;
+    }
+  }
+  .actions-wrapper {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .action,
+  .action:first-child {
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    min-height: 28px;
+    padding: 3px 8px;
+    border: 1px solid @m-border-strong;
+    border-radius: @m-radius;
+    font-size: @font-size-smaller;
+    font-weight: @font-weight-medium;
+    &:hover {
+      background: @m-hover;
+      box-shadow: none;
+    }
+    &.loading {
+      background: transparent;
+      box-shadow: none;
+      opacity: 0.5;
+    }
+  }
+}
+
+// In the strip only the icon fits. The message opens beside it while the
+// pointer is on it, as a card over the list.
+body.next-sidebar-strip:not(.next-sidebar-open) .column-RootSidebar {
+  .notifications:has(.notification.highest-priority) {
+    min-height: 40px;
+  }
+  .notification {
+    width: 32px;
+    height: 32px;
+    box-sizing: border-box;
+    padding: 0;
+    border-color: transparent;
+    border-radius: @m-radius;
+    background: transparent;
+    box-shadow: none;
+    &::before {
+      top: 7px;
+      left: 7px;
+    }
+    .title,
+    .actions-wrapper {
+      display: none;
+    }
+  }
+  .notification:hover {
+    // Fixed without a place of its own, it starts where the icon was. From there
+    // it moves up until their lower edges meet.
+    position: fixed;
+    left: (@strip + 6px);
+    width: 260px;
+    height: auto;
+    margin: 0;
+    padding: 12px;
+    border-color: @m-border;
+    border-radius: @m-radius-lg;
+    background: @m-elevated;
+    box-shadow: @m-shadow-lg;
+    transform: translateY(calc(~'-100% + 32px'));
+    &.error {
+      border-color: color-mix(in srgb, @m-destructive 35%, @m-border);
+    }
+    &::before {
+      top: auto;
+      bottom: 7px;
+      left: -39px;
+    }
+    // Keeps it open on the way from the icon to the card.
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: -47px;
+      width: 47px;
+      height: 32px;
+    }
+    .title {
+      display: block;
+      padding: 0;
+    }
+    .actions-wrapper {
+      display: flex;
+    }
+  }
+  // The strip is cut out of the full sidebar, which would cut the card as well.
+  // Nothing beyond the strip shows as long as the background doesn't.
+  > div:first-child:has(.notification:hover) {
+    background: transparent !important;
+    clip-path: none !important;
+    transition: none !important;
+    .account-sidebar {
+      background: transparent;
+    }
+  }
+
+  .offline-indicator {
+    width: 32px;
+    height: 24px;
+    margin: 0 @m-sidebar-gutter 8px;
+    .offline-indicator-label {
+      flex: none;
+      width: 7px;
+      margin: 0 auto;
+      text-overflow: clip;
+    }
+    .offline-indicator-retry {
+      display: none;
+    }
+  }
+}
+
+// ------------------------------------------ email address at the bottom
+// One row under the folders, built like theirs: the switcher spans it with its
+// icon on the left, and the address (the first group's heading) lies on top.
+@account-row: (@m-control-height + 8px);
+body.next-account-bottom .column-RootSidebar .account-sidebar {
+  // The list has to stop being the row's frame of reference, or the row would
+  // scroll along with it.
+  > .scroll-region-content {
+    position: static;
+    height: calc(~'100% - @{account-row}');
+    > .scroll-region-content-inner {
+      transform: none !important;
+    }
+  }
+  > .scrollbar-track {
+    bottom: @account-row;
+    height: auto;
+  }
+
+  .account-switcher,
+  .account-sidebar-sections > .outline-view:first-child .heading {
+    position: absolute;
+    top: auto;
+    bottom: 4px;
+    left: @m-sidebar-gutter;
+    right: @m-sidebar-gutter;
+    box-sizing: border-box;
+    width: auto;
+    height: @m-control-height;
+  }
+  .account-switcher {
+    justify-content: flex-start;
+    padding: 0 @m-sidebar-pad;
+  }
+  .account-sidebar-sections > .outline-view:first-child .heading {
+    z-index: 4;
+    padding: 0 @m-sidebar-pad 0 (@m-sidebar-pad + 26px);
+    color: @m-fg-muted;
+    font-size: @font-size-small;
+    font-weight: @font-weight-medium;
+    letter-spacing: 0;
+    pointer-events: none;
+    transition: none;
+    .text {
+      margin: 0;
+      line-height: @m-control-height;
+    }
+  }
+}
+body.next-account-bottom.next-sidebar-strip:not(.next-sidebar-open) .column-RootSidebar .account-switcher {
+  right: auto;
+  width: 32px;
+  visibility: visible;
+}
+
+// ------------------------------------------ account switcher in the top bar
+body.next-account-header .column-RootSidebar {
+  .account-switcher,
+  .account-sidebar-sections > .outline-view:first-child .heading {
+    display: none;
+  }
+}
+
+// ------------------------------------------------- chevron on the folders
+body.next-chevron-off .column-RootSidebar .item-container > .disclosure-triangle {
+  display: none;
+}
+body.next-chevron-off .column-RootSidebar .item-container:hover > .disclosure-triangle.visible + .item,
+body.next-chevron-still .column-RootSidebar .item-container:hover > .disclosure-triangle.visible + .item {
+  padding-left: @m-sidebar-pad;
+}
+// Centered between the row's edge and its icon.
+body.next-chevron-still .column-RootSidebar .item-container > .disclosure-triangle {
+  left: -4px;
+  width: 16px;
+  &:hover {
+    background: none;
+  }
+  div {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+// ------------------------------------------ account switcher as a user icon
+body.next-account-icon {
+  .account-switcher img,
+  .next-button-account .next-icon {
+    --ni: var(--ni-person) !important;
+  }
+}
+
+// ------------------------------------------- account switcher as initials
+body.next-account-initials {
+  .account-switcher,
+  .next-button-account {
+    &::before {
+      content: '';
+      flex: none;
+      box-sizing: border-box;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: @m-active;
+      box-shadow: inset 0 0 0 1px @m-hover;
+      font-size: 10px;
+      font-weight: @font-weight-semi-bold;
+      letter-spacing: 0;
+      line-height: 24px;
+      text-align: center;
+    }
+  }
+  .next-button-account {
+    position: relative;
+  }
+  // All accounts: an icon in the middle of the circle.
+  .account-switcher img,
+  .next-button-account .next-icon {
+    --ni: var(--ni-people) !important;
+    --ni-size: 14px !important;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: -7px 0 0 -7px;
+  }
+  &.next-account-single {
+    .account-switcher,
+    .next-button-account {
+      &::before {
+        content: var(--next-account-text);
+        background: hsl(var(--next-hue) 60% 90%);
+        color: hsl(var(--next-hue) 50% 32%);
+      }
+      img,
+      .next-icon {
+        display: none;
+      }
+    }
+  }
+  // In the row at the bottom the circle is centered under the folders' icons.
+  &.next-account-bottom .column-RootSidebar .account-sidebar .account-switcher {
+    padding: 0 4px;
+    img {
+      left: 16px;
+    }
+  }
+}
+body.next-dark.next-account-initials.next-account-single {
+  .account-switcher::before,
+  .next-button-account::before {
+    background: hsl(var(--next-hue) 35% 24%);
+    color: hsl(var(--next-hue) 70% 82%);
+  }
+}

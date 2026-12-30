@@ -1,0 +1,98 @@
+//
+// Base — typography, surfaces, focus rings and scrollbars.
+//
+
+html,
+body {
+  font-family: @m-font-stack;
+  letter-spacing: @m-tracking;
+  color: @m-fg;
+}
+
+// Windows swaps in system-ui and a heavier semi-bold; Inter needs neither.
+body.platform-win32 {
+  --font-weight-semi-bold: 600;
+  &,
+  mailspring-workspace {
+    font-family: @m-font-stack;
+  }
+}
+
+mailspring-workspace,
+.sheet,
+.sheet-container {
+  background-color: @m-canvas;
+  font-family: @m-font-stack;
+}
+
+// Nothing in the app should render a hard black-on-white hairline anymore.
+.flexbox-handle-horizontal div {
+  box-shadow: 0.5px 0 0 @m-border;
+}
+
+// Focus: shadcn uses a 2px ring offset from the control rather than a border
+// swap, so controls don't shift by a pixel when focused.
+*:focus-visible {
+  outline: 2px solid @m-ring;
+  outline-offset: 2px;
+  border-radius: @m-radius-sm;
+}
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+
+// Custom (overlay) scrollbars for every plain overflow container.
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: @m-scrollbar;
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  &:hover {
+    background: @m-scrollbar-hover;
+    background-clip: padding-box;
+  }
+}
+
+// Mailspring's own drawn scrollbar (ScrollRegion) — match the native one.
+.scrollbar-track {
+  width: 12px;
+  padding: 2px;
+  background: transparent;
+  border-left: 0;
+
+  .scrollbar-handle {
+    background-color: @m-scrollbar;
+    border: 0;
+    border-radius: 999px;
+  }
+  &.dragging .scrollbar-handle,
+  &:hover .scrollbar-handle {
+    background-color: @m-scrollbar-hover;
+    border: 0;
+  }
+}
+body.platform-win32 .scrollbar-track .scrollbar-handle {
+  border-radius: 999px;
+}
+
+// Mailspring draws the picture for dragging an email (an envelope with a count)
+// on a canvas behind the window's content, where it stays afterwards and shows
+// through wherever nothing is painted over it. It works as well out of view.
+body > canvas[style*='z-index: -1'] {
+  left: -200px;
+}
+
+// Selection matches the accent instead of the OS default blue.
+::selection {
+  background: @m-ring-soft;
+}

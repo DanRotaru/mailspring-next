@@ -1,0 +1,442 @@
+//
+// Thread and draft lists: inset rounded rows with the sender's avatar on the
+// left and the star / unread marker on the right.
+//
+// Row heights are written inline by Mailspring; nothing here may change them.
+//
+@avatar: 40px;
+@row-pad: 12px;
+
+.thread-list,
+.draft-list {
+  background: @m-list;
+
+  .list-container .list-rows {
+    margin-top: @m-list-gutter;
+    background: @m-list;
+  }
+
+  .list-item,
+  .list-item.unread:not(.focused):not(.selected),
+  .list-item.unread:not(.focused):not(.selected):not(.next-is-selected),
+  .list-item.next-is-selected {
+    width: calc(~'100% - @{m-list-gutter} * 2');
+    margin: 0 @m-list-gutter;
+    // The transparent border leaves a gap between rows without altering height.
+    border: 0 solid transparent;
+    border-width: 1px 0;
+    border-radius: (@m-radius-lg - 2px);
+    background-color: transparent;
+    background-clip: padding-box;
+    color: @m-fg;
+    transition: background-color 90ms ease-out;
+  }
+  .list-item:hover,
+  .list-item.unread:not(.focused):not(.selected):hover {
+    background-color: @m-hover;
+  }
+
+  .subject,
+  .participants,
+  .participants .unread-true {
+    color: @m-fg;
+  }
+  .participants {
+    font-weight: @font-weight-medium;
+  }
+  .snippet,
+  .timestamp,
+  .unread:not(.focused):not(.selected) .snippet {
+    color: @m-fg-subtle;
+    opacity: 1;
+  }
+  .timestamp {
+    margin: 0;
+    font-size: @font-size-smaller;
+    font-variant-numeric: tabular-nums;
+  }
+  .message-count {
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: @m-muted;
+    color: @m-fg-muted;
+    font-size: 11px;
+    font-weight: @font-weight-semi-bold;
+    line-height: 18px;
+  }
+
+  .list-tabular-item.keyboard-cursor {
+    border-left: 0;
+  }
+  .list-tabular-item .checkmark .inner {
+    border: 1px solid @m-border-strong;
+    border-radius: @m-radius-sm;
+  }
+  // The open row already shows where the keyboard is.
+  .list-rows:focus-visible {
+    outline: none;
+  }
+  .swipe-backing {
+    background-color: @m-muted;
+  }
+}
+
+// Open thread and checked threads: only the background changes. Text keeps its
+// colors, so the inversion Mailspring applies for a solid accent row is undone.
+.thread-list,
+.draft-list,
+.thread-list.handler-split,
+body.is-blurred .thread-list,
+body.is-blurred .draft-list,
+body.is-blurred .thread-list.handler-split {
+  .list-item.focused,
+  .list-item.selected,
+  .list-item.focused:hover,
+  .list-item.selected:hover {
+    border-bottom: 1px solid transparent;
+    background-color: @m-row-selected;
+    background-clip: padding-box;
+    color: @m-fg;
+
+    .thread-icon,
+    .draft-icon,
+    .mail-important-icon,
+    .mail-label,
+    .personal-level-icon img {
+      filter: none;
+    }
+  }
+}
+.thread-list .list-item.unread.focused .subject,
+.thread-list .list-item.unread.selected .subject {
+  font-weight: @font-weight-semi-bold;
+}
+.thread-list:not(.handler-split) .list-item.selected,
+.draft-list .list-item.selected {
+  background-color: @m-accent-soft;
+}
+
+// ----------------------------------------------- star, unread, reply marks
+.thread-list,
+.draft-list,
+.thread-list .list-item:hover {
+  .thread-icon,
+  .thread-icon.thread-icon.thread-icon:hover {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    background-image: none !important;
+    color: @m-fg-subtle;
+    filter: none;
+    &::before {
+      content: '';
+      width: 15px;
+      height: 15px;
+      background: currentColor;
+      -webkit-mask: var(--ni, linear-gradient(transparent, transparent)) center / contain no-repeat;
+    }
+  }
+  .thread-icon-none {
+    --ni: linear-gradient(transparent, transparent);
+  }
+  .thread-icon-replied {
+    --ni: var(--ni-reply);
+  }
+  .thread-icon-forwarded {
+    --ni: var(--ni-forward);
+  }
+  .thread-icon-attachment {
+    --ni: var(--ni-attachment);
+  }
+  .thread-icon.thread-icon-star.thread-icon-star,
+  .thread-icon.thread-icon-star.thread-icon-star:hover {
+    --ni: var(--ni-star-filled);
+    color: #f5b301;
+  }
+  .thread-icon.thread-icon-unread:not(:hover) {
+    color: @m-accent;
+    &::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      -webkit-mask: none;
+    }
+  }
+}
+.thread-list .list-item:hover .thread-icon-none,
+.thread-list .thread-icon-star-on-hover:hover,
+.thread-list .thread-icon-unread:hover {
+  --ni: var(--ni-star);
+}
+
+// ------------------------------------------------------------ narrow (split)
+.thread-list-narrow,
+.thread-list-narrow.thread-list {
+  .list-column {
+    padding: 0 @row-pad;
+  }
+  .icons-column {
+    position: absolute;
+    top: 50%;
+    right: (@row-pad - 3px);
+    z-index: 1;
+    display: flex;
+    flex-direction: row-reverse;
+    width: auto;
+    height: 20px;
+    margin: -10px 0 0;
+    .mail-important-icon {
+      display: none;
+      float: none;
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      padding: 0;
+      background-position: center;
+      &.active {
+        display: block;
+      }
+    }
+  }
+  .thread-info-column .participants-wrapper {
+    min-height: 22px;
+    gap: 4px;
+    > .participants {
+      flex-shrink: 1;
+      min-width: 0;
+    }
+    > *:not(.participants) {
+      flex-shrink: 0;
+    }
+    .thread-icon-attachment {
+      width: 16px;
+      &::before {
+        width: 13px;
+        height: 13px;
+      }
+    }
+  }
+  .participants {
+    font-size: @font-size-base;
+  }
+  .subject {
+    margin: 0;
+    padding-right: 0;
+    font-size: @font-size-small;
+  }
+  // Room for the marker, only while there is one.
+  .list-item:hover .subject,
+  .icons-column:has(.thread-icon:not(.thread-icon-none)) + .thread-info-column .subject {
+    padding-right: 24px;
+  }
+  .icons-column:has(.mail-important-icon.active) + .thread-info-column .subject {
+    padding-right: 46px;
+  }
+  // Labels give way before the snippet disappears, and shorten with an ellipsis.
+  .snippet-and-labels .thread-injected-mail-labels {
+    min-width: 0;
+    margin: 0;
+    .mail-label {
+      flex: 0 1 auto;
+      min-width: 24px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+  .snippet-and-labels {
+    align-items: center;
+    height: 22px;
+    margin: 0;
+    > div[style*='flex'] {
+      display: none;
+    }
+    > .thread-injected-mail-labels {
+      display: inline-flex !important;
+    }
+    .snippet {
+      flex: 1 1 0;
+      min-width: 32px;
+      font-size: @font-size-small;
+      opacity: 1;
+    }
+  }
+}
+.thread-list-narrow .list-item:has(.next-avatar) .list-column {
+  padding-left: (@row-pad + @avatar + 12px);
+}
+
+// -------------------------------------------------------------- wide (list)
+.thread-list:not(.thread-list-narrow) {
+  .list-column:first-child {
+    padding-left: @row-pad;
+  }
+  .list-item:has(.next-avatar) .list-column:first-child {
+    padding-left: 44px;
+  }
+  .list-item:has(.next-avatar) .list-column-★ {
+    padding-right: 0;
+    // Plugins can add icons here; without any they leave a gap.
+    .thread-injected-icons:not(:has(img, svg)) {
+      display: none !important;
+    }
+  }
+  // Single panel starts rows with a checkbox. It shares the avatar's place: the
+  // avatar gives way under the pointer and on checked rows.
+  .list-item:has(.next-avatar) .list-column-Check {
+    box-sizing: border-box;
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+    .checkmark {
+      box-sizing: border-box;
+      width: 44px;
+      padding-left: 16px;
+      padding-right: 0;
+    }
+    & + .list-column-★ {
+      padding-left: 0;
+    }
+    ~ .list-column .next-avatar {
+      pointer-events: none;
+    }
+    &:hover ~ .list-column .next-avatar {
+      opacity: 0;
+    }
+  }
+  .list-item.selected .list-column-Check ~ .list-column .next-avatar {
+    opacity: 0;
+  }
+  .mail-important-icon {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    background-position: center;
+  }
+  .timestamp {
+    margin-right: 4px;
+  }
+  .details {
+    gap: 6px;
+    .subject {
+      padding-right: 6px;
+    }
+    .mail-label {
+      flex-shrink: 0;
+    }
+  }
+}
+
+// Quick actions slide over the end of the row; they take the row's own color.
+.thread-list,
+.thread-list.handler-split {
+  .list-item:hover .list-column-HoverActions .inner,
+  .list-item.selected:hover .list-column-HoverActions .inner,
+  .list-item.focused:hover .list-column-HoverActions .inner {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 200px;
+    left: -200px;
+    background-image: linear-gradient(to right, transparent, @m-row-selected 45%);
+    border-radius: 0 (@m-radius-lg - 2px) (@m-radius-lg - 2px) 0;
+    .thread-injected-quick-actions {
+      display: flex !important;
+      align-items: center;
+      margin-right: 8px;
+    }
+    .action {
+      zoom: 1 !important;
+      filter: none !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      width: 28px;
+      height: 28px;
+      margin: 0 0 0 2px;
+      padding: 0;
+      border: 0;
+      border-radius: @m-radius;
+      background: none !important;
+      box-shadow: none;
+      color: @m-fg-muted;
+      vertical-align: middle;
+      &::before {
+        content: '';
+        width: 16px;
+        height: 16px;
+        background: currentColor;
+        -webkit-mask: var(--ni) center / contain no-repeat;
+      }
+      &:hover {
+        background: @m-active !important;
+        color: @m-fg;
+      }
+    }
+    .action-archive {
+      --ni: var(--ni-archive);
+    }
+    .action-trash {
+      --ni: var(--ni-trash);
+    }
+    .action-snooze {
+      --ni: var(--ni-snoozed);
+    }
+  }
+}
+
+// Labels as badges tinted with their own color.
+.mail-label,
+body.platform-win32 .mail-label,
+.thread-list .list-item.focused .mail-label,
+.thread-list.handler-split .list-item.selected .mail-label,
+.draft-list .list-item.focused .mail-label {
+  height: 18px;
+  margin: 0 0 0 4px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none !important;
+  background: color-mix(in srgb, currentColor 14%, transparent) !important;
+  font-size: 11px;
+  font-weight: @font-weight-medium;
+  line-height: 18px;
+  .inner {
+    line-height: 18px;
+  }
+}
+// Label colors are set inline for a light background.
+.next-dark .mail-label {
+  -webkit-text-fill-color: hsl(from currentColor h 80% 78%);
+}
+.mail-label.removable,
+body.platform-win32 .mail-label.removable {
+  position: relative;
+  padding: 0 8px;
+  .inner {
+    transition: opacity 80ms linear;
+  }
+  .x {
+    --ni-size: 10px;
+    position: absolute;
+    top: 4px;
+    left: calc(~'50% - 5px');
+    margin: 0;
+  }
+  &:hover .inner {
+    left: 0;
+    opacity: 0.25;
+  }
+}
+
+.empty-list-state,
+.syncing-list-state {
+  color: @m-fg-subtle;
+}

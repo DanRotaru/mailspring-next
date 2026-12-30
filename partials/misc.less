@@ -1,0 +1,401 @@
+//
+// Notifications, preferences, activity and the remaining chrome.
+//
+
+// ---------------------------------------------------------- notifications
+.notifications-sticky {
+  .notifications-sticky-item {
+    border-radius: @m-radius-lg;
+    margin: 6px 8px;
+    box-shadow: @m-shadow-sm;
+    font-size: @font-size-small;
+
+    .action {
+      border-radius: @m-radius-sm;
+    }
+  }
+}
+
+.sidebar-activity {
+  .item {
+    border-radius: @m-radius;
+    .inner {
+      border-radius: @m-radius;
+    }
+  }
+  .progress-bar-wrap,
+  .progress-background,
+  .progress-foreground {
+    border-radius: 999px;
+  }
+}
+
+// ------------------------------------------------------- activity popover
+.activity-list-container.activity-list-container {
+  width: 290px;
+  border-radius: @m-radius-lg; // the list would show its corners otherwise
+  .scroll-region-content-inner {
+    padding: 6px;
+  }
+  .activity-list-item {
+    margin-bottom: 2px;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: @m-radius;
+    &,
+    &.unread {
+      background: transparent;
+    }
+    &:hover,
+    &.unread:hover {
+      background: @m-active;
+    }
+    .disclosure-triangle {
+      align-self: center;
+      width: 20px;
+      padding: 0 3px;
+      color: @m-fg-subtle;
+    }
+  }
+  .activity-list-toggle-item,
+  .activity-list-toggle-item:last-child {
+    border: 0;
+    background: transparent;
+    .action-message {
+      padding-left: 28px;
+    }
+    .timestamp {
+      padding-right: 8px;
+    }
+  }
+  .activity-summary-cta {
+    border-radius: 0 0 @m-radius-lg @m-radius-lg;
+    background: transparent;
+    img {
+      vertical-align: -3px;
+    }
+    &:hover {
+      background: @m-hover;
+    }
+    &:active {
+      background: @m-active;
+    }
+  }
+}
+
+// ------------------------------------------------------------ preferences
+// The first row sits as far from the top as from the sides.
+.preferences-sidebar.preferences-sidebar {
+  padding-top: @m-sidebar-gutter;
+}
+// Theme Settings, above the first page. It is added after the list.
+.next-preferences-button {
+  order: -1;
+  flex: none;
+  padding: @m-sidebar-gutter @m-sidebar-gutter 0;
+  background: @m-sidebar;
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+.preferences-wrap {
+  background: @m-canvas;
+}
+// Mailspring, its version raised beside it, and the theme, in the top bar.
+.sheet-toolbar .next-about {
+  order: -100; // before the spacers that center a column's buttons
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding-left: 16px;
+  color: @m-fg-subtle;
+  line-height: 24px;
+  white-space: nowrap;
+  .next-about-app {
+    color: @m-fg;
+    font-size: 20px;
+    font-weight: @font-weight-semi-bold;
+    letter-spacing: -0.02em;
+  }
+  .next-about-version {
+    align-self: flex-start;
+    margin-left: 4px;
+    font-size: 11px;
+    line-height: 12px;
+  }
+  // Beside the version. The padding only makes it easier to hit.
+  .next-about-link {
+    --ni: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7h10v10M7 17 17 7'/%3E%3C/svg%3E");
+    --ni-size: 12px;
+    display: flex;
+    align-self: flex-start;
+    margin: -6px -6px -6px -4px;
+    padding: 6px;
+    border: 0;
+    background: none;
+    color: inherit;
+    &:hover {
+      color: @m-fg;
+    }
+  }
+  .next-about-theme {
+    margin-left: 20px;
+    font-size: @font-size-small;
+  }
+}
+
+.preferences-wrap .preferences-content {
+  background: @m-canvas;
+  .section,
+  .settings-group {
+    background: @m-surface;
+  }
+  .appearance-scale-slider img {
+    background-color: @m-fg-subtle;
+  }
+}
+
+.preferences-tabs {
+  background: @m-sidebar;
+  border-right: 1px solid @m-border;
+
+  .item {
+    border-radius: @m-radius;
+    color: @m-fg-muted;
+    &:hover {
+      background: @m-hover;
+    }
+    &.active,
+    &.selected {
+      background: @m-selected;
+      color: @m-fg;
+    }
+  }
+}
+
+.preferences-content {
+  .container-dashed,
+  .config-group,
+  .section {
+    border-radius: @m-radius-lg;
+  }
+
+  h2,
+  h6 {
+    color: @m-fg;
+    letter-spacing: -0.01em;
+  }
+}
+
+.account-item,
+.preferences-accounts .account-item {
+  border-radius: @m-radius-lg;
+  border: 1px solid @m-border;
+  background: @m-surface;
+  margin-bottom: 6px;
+}
+
+// ------------------------------------------------------------ undo toast
+.undo-redo-toast.undo-redo-toast {
+  bottom: 16px;
+  .content {
+    gap: 8px;
+    box-sizing: border-box;
+    height: auto;
+    min-height: 44px;
+    padding: 7px 7px 7px 16px;
+    border: 1px solid @m-border;
+    border-radius: @m-radius-lg;
+    background: @m-elevated;
+    box-shadow: @m-shadow-lg;
+    color: @m-fg;
+    font-size: @font-size-small;
+    opacity: 1;
+  }
+  .message {
+    margin: 0 16px 0 0;
+    color: @m-fg;
+    font-weight: @font-weight-medium;
+  }
+  .action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    height: 28px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid @m-border;
+    border-radius: @m-radius;
+    background: transparent;
+    font-weight: @font-weight-medium;
+    transition: background-color 100ms ease-out;
+    img {
+      --ni-size: 14px;
+      margin: 0;
+      background-color: @m-fg;
+    }
+    .send-action-text,
+    .undo-action-text {
+      margin: 0;
+      color: @m-fg;
+    }
+    &:hover,
+    &:active {
+      border-color: @m-border;
+      background: @m-hover;
+    }
+    &:last-child {
+      border-color: transparent;
+      background: @m-primary;
+      img {
+        background-color: @m-primary-fg;
+      }
+      .undo-action-text {
+        color: @m-primary-fg;
+      }
+      &:hover,
+      &:active {
+        background: @m-primary-hover;
+      }
+    }
+  }
+  // Seconds left to take back an email that is about to be sent.
+  .countdown {
+    margin: 0 2px 0 -8px;
+    .countdown-number {
+      color: @m-fg;
+    }
+    svg circle {
+      stroke: @m-fg;
+      animation-name: next-countdown;
+    }
+  }
+}
+@keyframes next-countdown {
+  to {
+    stroke-dashoffset: 88px;
+  }
+}
+
+// ------------------------------------------------- tooltips (lib/tooltips.js)
+.next-tooltip,
+.scroll-tooltip,
+body.platform-win32 .scroll-tooltip,
+body.next-tooltips .nav-rail-tooltip {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: @m-radius;
+  background: @m-primary;
+  box-shadow: @m-shadow-sm;
+  color: @m-primary-fg;
+  font-size: 12px;
+  font-weight: @font-weight-medium;
+  line-height: 16px;
+}
+.next-tooltip {
+  position: fixed;
+  z-index: 10000;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 320px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  pointer-events: none;
+  // The arrow reaches 1px into the box, so no seam shows between them.
+  i {
+    position: absolute;
+    background: @m-primary;
+  }
+  &.above i,
+  &.below i {
+    width: 12px;
+    height: 6px;
+    margin-left: -6px;
+  }
+  &.above i {
+    bottom: -5px;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  &.below i {
+    top: -5px;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  &.right i {
+    left: -5px;
+    width: 6px;
+    height: 12px;
+    margin-top: -6px;
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  }
+}
+// Next to the scrollbar while it is dragged, with the arrow on the right.
+.scroll-tooltip {
+  transform: translateX(-8px);
+  &::before {
+    display: none;
+  }
+  &::after {
+    left: auto;
+    right: -5px;
+    width: 6px;
+    height: 12px;
+    margin-top: -6px;
+    border: 0;
+    background: @m-primary;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+}
+.scrollbar-track .scrollbar-handle .tooltip .scroll-tooltip {
+  animation: none; // Mailspring slides it in
+}
+body.next-tooltip-nav .nav-rail-tooltip {
+  display: none;
+}
+
+// ------------------------------------------------------------- misc bits
+.tooltip {
+  border-radius: @m-radius-sm;
+}
+
+.date-picker,
+.date-picker-popover,
+.mini-month-view {
+  .day.selected,
+  .day:hover {
+    border-radius: @m-radius-sm;
+  }
+}
+
+.table,
+.editable-table {
+  th {
+    color: @m-fg-subtle;
+    font-weight: @font-weight-medium;
+    border-bottom: 1px solid @m-border;
+  }
+  td {
+    border-bottom: 1px solid @m-border;
+  }
+}
+
+// Onboarding / welcome windows share the app surface colors.
+.page-container,
+.onboarding-page {
+  background: @m-canvas;
+  color: @m-fg;
+}
+
+// Progress bars
+progress,
+.progress-bar {
+  border-radius: 999px;
+  overflow: hidden;
+}
